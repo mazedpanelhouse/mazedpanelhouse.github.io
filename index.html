@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mazed Panel House</title>
+  <style>
+    :root {
+      --bg-water: radial-gradient(circle at 20% 15%, rgba(14, 165, 233, 0.24), transparent 45%),
+                  radial-gradient(circle at 80% 25%, rgba(56, 189, 248, 0.18), transparent 45%),
+                  linear-gradient(180deg, #041322 0%, #071e36 52%, #04101d 100%);
+      --card-water: rgba(10, 42, 74, 0.42);
+      --card-water-hover: rgba(14, 58, 102, 0.58);
+      --border-water: rgba(125, 211, 252, 0.30);
+      --text: #f0f9ff;
+      --muted: #bae6fd;
+      --water-accent: linear-gradient(90deg, #0284c7 0%, #38bdf8 100%);
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-water);
+      color: var(--text);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Clear Floating Bubbles Layer behind Watery Panels */
+    #waterBubblesLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .water-bubble {
+      position: absolute;
+      bottom: -80px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.48), rgba(56, 189, 248, 0.18) 55%, rgba(2, 132, 199, 0.08));
+      border: 1px solid rgba(186, 230, 253, 0.48);
+      box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.26), 0 0 14px rgba(56, 189, 248, 0.24);
+      animation: floatBubble linear infinite;
+    }
+    @keyframes floatBubble {
+      0% { transform: translateY(0) translateX(0) scale(0.92); opacity: 0; }
+      12% { opacity: 0.88; }
+      50% { transform: translateY(-52vh) translateX(14px) scale(1); opacity: 0.92; }
+      88% { opacity: 0.78; }
+      100% { transform: translateY(-112vh) translateX(-12px) scale(1.06); opacity: 0; }
+    }
+
+    /* 5-Second Preloader with 1-100 Counter & Subtle Brand Text */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at center, rgba(7, 38, 70, 0.96), rgba(3, 14, 28, 0.99));
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    #preloader.done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .loader-ring-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .loader-spinner {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 4px solid rgba(125, 211, 252, 0.18);
+      border-top-color: #38bdf8;
+      border-right-color: #7dd3fc;
+      animation: spinRing 0.9s linear infinite;
+    }
+    @keyframes spinRing { to { transform: rotate(360deg); } }
+    .loader-count {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #e0f2fe;
+      z-index: 2;
+    }
+    .loader-brand-subtle {
+      margin-top: 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: rgba(186, 230, 253, 0.42);
+      text-transform: uppercase;
+    }
+
+    /* Welcome Toast Banner */
+    #welcomeToast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-130%);
+      z-index: 950;
+      background: linear-gradient(90deg, rgba(2, 132, 199, 0.94), rgba(14, 165, 233, 0.94));
+      border: 1px solid rgba(186, 230, 253, 0.55);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      box-shadow: 0 10px 28px rgba(2, 132, 199, 0.42);
+      transition: transform 0.45s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #welcomeToast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Access Denied Lockdown Overlay */
+    #accessDeniedScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 100000;
+      background: #040914;
+      color: #f87171;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+    #accessDeniedScreen.active { display: flex; }
+
+    .app-shell {
+      position: relative;
+      z-index: 5;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 14px 86px 14px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--card-water);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-water);
+      border-radius: 16px;
+      padding: 10px 14px;
+    }
+    .brand-title { margin: 0; font-size: 1rem; font-weight: 800; color: #f0f9ff; }
+    .brand-sub { margin: 2px 0 0 0; font-size: 0.72rem; color: var(--muted); }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+
+    .btn-water {
+      background: var(--water-accent);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-audio {
+      background: rgba(8, 37, 68, 0.78);
+      color: #bae6fd;
+      border: 1px solid var(--border-water);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .welcome-strip {
+      margin-top: 12px;
+      background: var(--card-water);
+      border: 1px solid var(--border-water);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #e0f2fe;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+    @media (max-width: 640px) { .panel-grid { grid-template-columns: 1fr; } }
+
+    .panel-card {
+      background: var(--card-water);
+      backdrop-filter: blur(7px);
+      border: 1px solid var(--border-water);
+      border-radius: 16px;
+      padding: 12px;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .panel-card:hover {
+      background: var(--card-water-hover);
+      transform: translateY(-2px);
+    }
+    .panel-card h3 { margin: 8px 0 4px 0; font-size: 0.96rem; }
+    .panel-price { color: #7dd3fc; font-weight: 800; font-size: 0.88rem; margin-bottom: 8px; }
+
+    /* Popup Modal with Subtle Mazed Panel House Watermark */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: rgba(3, 15, 29, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      position: relative;
+      overflow: hidden;
+      max-width: 440px;
+      width: 100%;
+      background: linear-gradient(160deg, rgba(8, 37, 68, 0.92), rgba(5, 22, 43, 0.95));
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      border-radius: 20px;
+      padding: 20px;
+      color: var(--text);
+    }
+    .modal-watermark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 0;
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: rgba(186, 230, 253, 0.14);
+      transform: rotate(-16deg);
+      text-align: center;
+      padding: 12px;
+      user-select: none;
+    }
+    .modal-content-layer {
+      position: relative;
+      z-index: 2;
+    }
+
+    input.field-inp {
+      width: 100%;
+      background: rgba(4, 18, 34, 0.78);
+      border: 1px solid var(--border-water);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #fff;
+      margin-top: 6px;
+      font-size: 0.9rem;
+    }
+    .domain-tag {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.76rem;
+      color: #7dd3fc;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div id="accessDeniedScreen">
+    <h1>ACCESS DENIED</h1>
+    <p>Source inspection and developer tools are blocked.</p>
+  </div>
+
+  <!-- Welcome Toast -->
+  <div id="welcomeToast">Welcome to Mazed Panel House</div>
+
+  <!-- Background Audio Element -->
+  <audio id="bgMusicPlayer" loop preload="auto"></audio>
+
+  <!-- 5-Second Loader (1 -> 100) -->
+  <div id="preloader">
+    <div class="loader-ring-wrap">
+      <div class="loader-spinner"></div>
+      <div class="loader-count" id="loaderCounterText">1%</div>
+    </div>
+    <div class="loader-brand-subtle" id="loaderSubtleBrand">MAZED PANEL HOUSE</div>
+  </div>
+
+  <!-- Floating Bubbles Layer -->
+  <div id="waterBubblesLayer"></div>
+
+  <div class="app-shell">
+    <header class="top-bar">
+      <div>
+        <h1 class="brand-title" id="storeBrandTitle">MAZED PANEL HOUSE</h1>
+        <p class="brand-sub" id="storeBrandSub">WATERY GAMING PANEL STORE</p>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn-audio" id="toggleMusicBtn">Music: Off</button>
+        <button type="button" class="btn-water" id="openAuthModalBtn">Login / Sign Up</button>
+      </div>
+    </header>
+
+    <div class="welcome-strip">
+      <span id="welcomeBannerText">Welcome to Mazed Panel House</span>
+      <span style="font-size:0.75rem;color:#7dd3fc;">mazedpanelhouse.com</span>
+    </div>
+
+    <div class="panel-grid" id="storePanelsGrid"></div>
+  </div>
+
+  <!-- Startup Announcement / Welcome Popup -->
+  <div class="modal-backdrop" id="announcementModal">
+    <div class="modal-box">
+      <div class="modal-watermark" id="popupBannerWatermark">MAZED PANEL HOUSE</div>
+      <div class="modal-content-layer">
+        <h2 id="popupHeadingText" style="margin:0 0 8px 0;font-size:1.15rem;">Welcome to Mazed Panel House</h2>
+        <p id="popupBodyText" style="margin:0 0 14px 0;font-size:0.9rem;line-height:1.5;color:#e0f2fe;">
+          Welcome to Mazed Panel House! Tap Enter Store to enjoy background music and browse verified panels.
+        </p>
+        <div id="popupChannelsContainer" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+        <button type="button" class="btn-water" id="closeAnnouncementBtn" style="width:100%;">Enter Store</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-box">
+      <div class="modal-watermark">MAZED PANEL HOUSE</div>
+      <div class="modal-content-layer">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h2 style="margin:0;font-size:1.1rem;">Welcome Back</h2>
+          <button type="button" id="closeAuthModalBtn" style="background:none;border:none;color:#bae6fd;font-size:1.2rem;cursor:pointer;">&times;</button>
+        </div>
+        <div class="domain-tag">mazedpanelhouse.com</div>
+
+        <label style="display:block;font-size:0.78rem;color:var(--muted);margin-top:10px;">EMAIL OR GMAIL</label>
+        <input type="email" class="field-inp" id="authEmailInput" placeholder="user@mazedpanelhouse.com" />
+
+        <label style="display:block;font-size:0.78rem;color:var(--muted);margin-top:10px;">PASSWORD</label>
+        <input type="password" class="field-inp" id="authPassInput" placeholder="Password" />
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:0.8rem;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="keepSignedInChk" checked />
+            <span>Keep me signed in</span>
+          </label>
+          <span style="color:#7dd3fc;">mazedpanelhouse.com</span>
+        </div>
+
+        <button type="button" class="btn-water" id="submitAuthBtn" style="width:100%;margin-top:14px;">Sign In</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+    // Lockdown against inspect / DevTools shortcuts
+    function triggerDenied() {
+      const el = document.getElementById('accessDeniedScreen');
+      if (el) el.classList.add('active');
+    }
+    document.addEventListener('contextmenu', (e) => { e.preventDefault(); triggerDenied(); });
+    document.addEventListener('keydown', (e) => {
+      if (
+        e.key === 'F12' ||
+        (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(e.key.toUpperCase())) ||
+        (e.ctrlKey && e.key.toUpperCase() === 'U')
+      ) {
+        e.preventDefault();
+        triggerDenied();
+      }
+    });
+
+    // Spawn clear floating water bubbles
+    function spawnBubbles(count = 16) {
+      const layer = document.getElementById('waterBubblesLayer');
+      if (!layer) return;
+      layer.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const b = document.createElement('div');
+        b.className = 'water-bubble';
+        const size = Math.floor(Math.random() * 34) + 14;
+        b.style.width = `${size}px`;
+        b.style.height = `${size}px`;
+        b.style.left = `${Math.random() * 96}%`;
+        b.style.animationDuration = `${Math.random() * 7 + 7}s`;
+        b.style.animationDelay = `${Math.random() * 5}s`;
+        layer.appendChild(b);
+      }
+    }
+    spawnBubbles(16);
+
+    // Ambient Welcome Synth Fallback (plays smoothly if no MP3 URL is set or external MP3 fails)
+    let audioCtx = null;
+    let synthInterval = null;
+    let musicConfig = {
+      enabled: true,
+      welcomeText: 'Welcome to Mazed Panel House',
+      audioUrl: '',
+      volume: 0.45
+    };
+    let isMusicPlaying = false;
+
+    const bgPlayer = document.getElementById('bgMusicPlayer');
+    const toggleMusicBtn = document.getElementById('toggleMusicBtn');
+
+    function stopSynthAmbient() {
+      if (synthInterval) {
+        clearInterval(synthInterval);
+        synthInterval = null;
+      }
+    }
+
+    function startSynthAmbient() {
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        stopSynthAmbient();
+
+        const notes = [261.63, 329.63, 392.00, 493.88, 523.25, 392.00, 329.63, 293.66];
+        let step = 0;
+        const playNote = () => {
+          if (!isMusicPlaying || !audioCtx) return;
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(notes[step % notes.length], now);
+          step++;
+          const vol = Math.max(0.03, Math.min(0.18, Number(musicConfig.volume || 0.45) * 0.22));
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 1.4);
+        };
+        playNote();
+        synthInterval = setInterval(playNote, 1500);
+      } catch (e) {}
+    }
+
+    async function startBackgroundMusic() {
+      if (musicConfig.enabled === false) return;
+      isMusicPlaying = true;
+      toggleMusicBtn.textContent = 'Music: On';
+
+      if (musicConfig.audioUrl && musicConfig.audioUrl.trim()) {
+        stopSynthAmbient();
+        if (bgPlayer.src !== musicConfig.audioUrl.trim()) {
+          bgPlayer.src = musicConfig.audioUrl.trim();
+        }
+        bgPlayer.volume = Math.max(0, Math.min(1, Number(musicConfig.volume ?? 0.5)));
+        try {
+          await bgPlayer.play();
+          return;
+        } catch (err) {
+          // Fallback to built-in ambient synth if browser blocks or URL fails
+        }
+      }
+      bgPlayer.pause();
+      startSynthAmbient();
+    }
+
+    function stopBackgroundMusic() {
+      isMusicPlaying = false;
+      toggleMusicBtn.textContent = 'Music: Off';
+      bgPlayer.pause();
+      stopSynthAmbient();
+    }
+
+    toggleMusicBtn.addEventListener('click', () => {
+      if (isMusicPlaying) {
+        stopBackgroundMusic();
+      } else {
+        startBackgroundMusic();
+      }
+    });
+
+    // Unlock audio automatically on first user tap/click anywhere if enabled
+    function handleFirstInteraction() {
+      if (musicConfig.enabled !== false && !isMusicPlaying) {
+        startBackgroundMusic();
+      }
+      document.removeEventListener('pointerdown', handleFirstInteraction);
+      document.removeEventListener('keydown', handleFirstInteraction);
+    }
+    document.addEventListener('pointerdown', handleFirstInteraction);
+    document.addEventListener('keydown', handleFirstInteraction);
+
+    function showWelcomeToast(text) {
+      const toast = document.getElementById('welcomeToast');
+      if (!toast) return;
+      toast.textContent = text || 'Welcome to Mazed Panel House';
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 4500);
+    }
+
+    // 5-Second Preloader counting 1 -> 100
+    function runFiveSecondCounter() {
+      const preloader = document.getElementById('preloader');
+      const counterEl = document.getElementById('loaderCounterText');
+      const totalMs = 5000;
+      const start = performance.now();
+
+      function tick(now) {
+        const elapsed = now - start;
+        const progress = Math.min(1, elapsed / totalMs);
+        const value = Math.max(1, Math.min(100, Math.round(1 + progress * 99)));
+        if (counterEl) counterEl.textContent = `${value}%`;
+        if (progress < 1) {
+          requestAnimationFrame(tick);
+        } else {
+          if (counterEl) counterEl.textContent = '100%';
+          setTimeout(() => {
+            if (preloader) preloader.classList.add('done');
+            showWelcomeToast(musicConfig.welcomeText || 'Welcome to Mazed Panel House');
+            startBackgroundMusic();
+            const pop = document.getElementById('announcementModal');
+            if (pop) pop.classList.add('open');
+          }, 180);
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    runFiveSecondCounter();
+
+    // Firebase Live Store Sync
+    const firebaseConfig = {
+      apiKey: "AIzaSyDqzL-6MtvpthQJIDesIasukPrDxjyAcJw",
+      authDomain: "mazedpanelhouse.com",
+      databaseURL: "https://mazed-panel-house-default-rtdb.firebaseio.com",
+      projectId: "mazed-panel-house",
+      storageBucket: "mazed-panel-house.firebasestorage.app",
+      messagingSenderId: "330997308435",
+      appId: "1:330997308435:web:c5e78c62ddc5acf7a8b3e6",
+      measurementId: "G-8PKDHT118T"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const storeRef = ref(db, 'mazed_store_live');
+
+    function renderStore(data) {
+      if (!data) return;
+      const brand = data.brandName || 'MAZED PANEL HOUSE';
+      document.getElementById('storeBrandTitle').textContent = brand;
+      document.getElementById('storeBrandSub').textContent = data.brandSub || 'WATERY GAMING PANEL STORE';
+      document.getElementById('loaderSubtleBrand').textContent = brand;
+      document.getElementById('popupBannerWatermark').textContent = brand;
+
+      if (data.welcomeMusic && typeof data.welcomeMusic === 'object') {
+        const prevUrl = musicConfig.audioUrl;
+        musicConfig = {
+          enabled: data.welcomeMusic.enabled !== false,
+          welcomeText: data.welcomeMusic.welcomeText || 'Welcome to Mazed Panel House',
+          audioUrl: data.welcomeMusic.audioUrl || '',
+          volume: data.welcomeMusic.volume !== undefined ? Number(data.welcomeMusic.volume) : 0.45
+        };
+        document.getElementById('welcomeBannerText').textContent = musicConfig.welcomeText;
+        if (!musicConfig.enabled) {
+          stopBackgroundMusic();
+        } else if (isMusicPlaying && prevUrl !== musicConfig.audioUrl) {
+          startBackgroundMusic();
+        }
+      }
+
+      if (data.waterTheme) {
+        const wt = data.waterTheme;
+        if (wt.primaryColor && wt.secondaryColor) {
+          document.body.style.background = `radial-gradient(circle at 20% 15%, ${wt.primaryColor}38, transparent 45%), linear-gradient(180deg, ${wt.secondaryColor} 0%, #04101d 100%)`;
+        }
+        const bubbleLayer = document.getElementById('waterBubblesLayer');
+        if (bubbleLayer) {
+          bubbleLayer.style.display = wt.bubblesEnabled === false ? 'none' : 'block';
+        }
+      }
+
+      if (data.popup && data.popup.enabled) {
+        document.getElementById('popupHeadingText').textContent = data.popup.title || 'Welcome to Mazed Panel House';
+        document.getElementById('popupBodyText').textContent = data.popup.message || '';
+        const chBox = document.getElementById('popupChannelsContainer');
+        chBox.innerHTML = '';
+        if (data.popup.showChannels && Array.isArray(data.popup.channels)) {
+          data.popup.channels.forEach((c) => {
+            const a = document.createElement('a');
+            a.href = c.url || '#';
+            a.target = '_blank';
+            a.rel = 'noopener';
+            a.className = 'btn-water';
+            a.style.textDecoration = 'none';
+            a.style.textAlign = 'center';
+            a.textContent = c.label || 'Telegram Channel';
+            chBox.appendChild(a);
+          });
+        }
+      }
+
+      const grid = document.getElementById('storePanelsGrid');
+      const panels = Array.isArray(data.panels) ? data.panels : [];
+      grid.innerHTML = panels.map((p) => {
+        const prices = Object.values(p.packages || {}).map(Number).filter((n) => n > 0);
+        const minPrice = prices.length ? Math.min(...prices) : 0;
+        return `
+          <div class="panel-card">
+            ${p.image ? `<img src="${p.image}" alt="${p.name || 'Panel'}" style="width:100%;height:140px;object-fit:cover;border-radius:12px;" />` : ''}
+            <h3>${p.name || 'Panel'}</h3>
+            <div class="panel-price">From ৳${minPrice}</div>
+            <button type="button" class="btn-water" style="width:100%;">View Packages</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    onValue(storeRef, (snap) => {
+      if (snap.exists()) renderStore(snap.val());
+    });
+
+    document.getElementById('closeAnnouncementBtn').addEventListener('click', () => {
+      document.getElementById('announcementModal').classList.remove('open');
+      if (musicConfig.enabled !== false && !isMusicPlaying) {
+        startBackgroundMusic();
+      }
+    });
+    document.getElementById('openAuthModalBtn').addEventListener('click', () => {
+      document.getElementById('authModal').classList.add('open');
+    });
+    document.getElementById('closeAuthModalBtn').addEventListener('click', () => {
+      document.getElementById('authModal').classList.remove('open');
+    });
+  </script>
+</body>
+</html>
