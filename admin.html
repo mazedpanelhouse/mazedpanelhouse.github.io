@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — MAZED PANEL HOUSE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0714;
+      --panel: #150f26;
+      --pink: #ec4899;
+      --purple: #8b5cf6;
+      --cyan: #22d3ee;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+      background: radial-gradient(circle at top right, rgba(139, 92, 246, 0.2), transparent 45%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 48px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .top-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .top-card h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .top-card p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .btn-save {
+      border: none;
+      cursor: pointer;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #fff;
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.35);
+    }
+
+    .btn-ghost {
+      text-decoration: none;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .control-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .control-card h2 {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: #f9a8d4;
+    }
+
+    .control-card p {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .mode-option {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+    }
+
+    .mode-option.active {
+      border-color: var(--pink);
+      background: rgba(236, 72, 153, 0.14);
+    }
+
+    .mode-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .mode-desc {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+      margin-top: 10px;
+    }
+
+    .status-toast {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: #67e8f9;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .status-toast.show {
+      display: block;
+    }
+
+    @media (max-width: 560px) {
+      .mode-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-card">
+      <div>
+        <h1>MAZED PANEL HOUSE — Admin Controls</h1>
+        <p>প্রোফাইল কার্ডের পানি কালার (Transparent) ও স্টোরফ্রন্ট সেটিংস কন্ট্রোল করুন</p>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <a class="btn-ghost" href="index.html" target="_blank">Open Storefront ↗</a>
+        <button class="btn-save" onclick="saveAdminSettings()">Save Changes</button>
+      </div>
+    </div>
+
+    <div class="control-card">
+      <h2>১. প্রোফাইল কার্ড কালার মোড (পানি কালার / Transparent)</h2>
+      <p>
+        উপরের User Profile কার্ডটি সম্পূর্ণ পানি কালার (Transparent) করলে শুধু লেখা দেখা যাবে এবং নিচের ভাসমান বাবলগুলো স্পষ্টভাবে চোখে পড়বে।
+      </p>
+      <div class="mode-grid">
+        <button type="button" class="mode-option active" id="optPani" onclick="selectCardMode('pani')">
+          <div class="mode-title">💧 পানি কালার (Clear)</div>
+          <div class="mode-desc">সম্পূর্ণ স্বচ্ছ ব্যাকগ্রাউন্ড, বাবল স্পষ্ট দেখা যায়</div>
+        </button>
+        <button type="button" class="mode-option" id="optGlass" onclick="selectCardMode('glass')">
+          <div class="mode-title">✨ হালকা গ্লাস</div>
+          <div class="mode-desc">সামান্য হালকা শেড ও ব্লার</div>
+        </button>
+        <button type="button" class="mode-option" id="optSolid" onclick="selectCardMode('solid')">
+          <div class="mode-title">🌑 ডার্ক কার্ড</div>
+          <div class="mode-desc">আগের মতো গাঢ় ব্যাকগ্রাউন্ড</div>
+        </button>
+      </div>
+    </div>
+
+    <div class="control-card">
+      <h2>২. পপআপ ও লোডিং স্ক্রিন সেটিংস</h2>
+      <p>
+        লোডিং স্ক্রিন ৫ সেকেন্ড ও ১% থেকে ১০০% কাউন্টার সেট করা আছে, এবং পপআপ ব্যানারে MAZED PANEL HOUSE লোগো স্পষ্ট রাখা হয়েছে।
+      </p>
+
+      <div class="switch-row">
+        <div>
+          <div style="font-weight:700; font-size:0.88rem;">লোডিং শেষে পপআপ ব্যানার দেখান</div>
+          <div style="font-size:0.76rem; color:var(--muted);">লোগো স্পষ্ট রেখে ঘোষণা পপআপ ওপেন হবে</div>
+        </div>
+        <input type="checkbox" id="togglePopupLoad" checked style="width:18px; height:18px; cursor:pointer;" />
+      </div>
+
+      <div class="switch-row">
+        <div>
+          <div style="font-weight:700; font-size:0.88rem;">লোডিং সময় (৫ সেকেন্ড)</div>
+          <div style="font-size:0.76rem; color:var(--muted);">1% থেকে 100% পর্যন্ত কাউন্টডাউন</div>
+        </div>
+        <select id="splashSeconds" style="background:#0d081a; color:#fff; border:1px solid var(--border); padding:6px 10px; border-radius:8px;">
+          <option value="5000" selected>5 Seconds (5000ms)</option>
+          <option value="3000">3 Seconds (3000ms)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="status-toast" id="saveToast">
+      ✓ সেটিংস সেভ হয়েছে! ওপেন থাকা বা নতুন খোলা index.html পেজে সাথে সাথে আপডেট কার্যকর হবে।
+    </div>
+  </div>
+
+  <script>
+    const SETTINGS_KEY = 'mazedPanelStoreSettingsV1';
+    let selectedMode = 'pani';
+
+    function selectCardMode(mode) {
+      selectedMode = mode;
+      document.getElementById('optPani').classList.toggle('active', mode === 'pani');
+      document.getElementById('optGlass').classList.toggle('active', mode === 'glass');
+      document.getElementById('optSolid').classList.toggle('active', mode === 'solid');
+    }
+
+    function loadExistingSettings() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+        if (saved.profileCardMode) {
+          selectCardMode(saved.profileCardMode);
+        }
+        if (typeof saved.showPopupOnLoad === 'boolean') {
+          document.getElementById('togglePopupLoad').checked = saved.showPopupOnLoad;
+        }
+        if (saved.splashDurationMs) {
+          document.getElementById('splashSeconds').value = String(saved.splashDurationMs);
+        }
+      } catch (e) {}
+    }
+
+    function saveAdminSettings() {
+      const payload = {
+        profileCardMode: selectedMode,
+        hideSha256: true,
+        showPopupOnLoad: document.getElementById('togglePopupLoad').checked,
+        splashDurationMs: Number(document.getElementById('splashSeconds').value || 5000)
+      };
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(payload));
+      const toast = document.getElementById('saveToast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    document.addEventListener('DOMContentLoaded', loadExistingSettings);
+  </script>
+</body>
+</html>
