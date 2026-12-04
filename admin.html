@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | Mazed Panel House</title>
+  <style>
+    :root {
+      --bg: #04101d;
+      --card: rgba(9, 38, 68, 0.76);
+      --card-2: rgba(13, 52, 92, 0.88);
+      --text: #f0f9ff;
+      --muted: #bae6fd;
+      --border: rgba(125, 211, 252, 0.25);
+      --grad: linear-gradient(90deg, #0284c7 0%, #38bdf8 100%);
+      --ok: #34d399;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 48px; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(5, 21, 39, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card-title { margin: 0 0 10px 0; font-size: 1rem; font-weight: 800; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 720px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+    input, select, textarea {
+      width: 100%;
+      background: rgba(3, 15, 29, 0.85);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-top: 4px;
+      font-size: 0.88rem;
+    }
+    .chk-row {
+      display: flex; align-items: center; gap: 8px;
+      margin-top: 10px; font-size: 0.85rem; font-weight: 600;
+    }
+    .chk-row input[type="checkbox"] { width: auto; margin: 0; }
+    .btn-grad {
+      background: var(--grad); color: #fff; border: none; border-radius: 10px;
+      padding: 9px 14px; font-size: 0.85rem; font-weight: 700; cursor: pointer; margin-top: 10px;
+    }
+    .btn-dark {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer; margin-top: 8px;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 10px; padding: 7px 11px; font-size: 0.8rem; font-weight: 700; cursor: pointer; margin-top: 8px;
+    }
+    .item-row {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .sub-box {
+      background: rgba(4, 18, 34, 0.62);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .filter-btn.active { background: var(--grad); color: #fff; border-color: transparent; }
+    .msg-ok { color: var(--ok); font-size: 0.84rem; font-weight: 700; margin-top: 8px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- Admin Password Gate -->
+  <div id="adminGateBox" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;">
+    <div class="card" style="max-width:400px;width:100%;">
+      <h2 class="card-title">Admin Panel Access</h2>
+      <label for="adminPassGateInput">Admin Password</label>
+      <input type="password" id="adminPassGateInput" placeholder="Enter admin password" />
+      <button type="button" id="adminUnlockBtn" class="btn-grad" style="width:100%;">Unlock Dashboard</button>
+      <div id="adminGateErr" style="color:var(--danger);font-size:0.82rem;margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <div id="adminMainWrap" class="hidden">
+    <header class="topbar">
+      <div>
+        <div style="font-weight:800;font-size:0.98rem;">MAZED PANEL HOUSE — ADMIN</div>
+        <div style="font-size:0.72rem;color:var(--muted);">Complete Store, Watery Theme, One-Time Welcome Voice &amp; Order History</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a href="index.html" style="text-decoration:none;background:var(--grad);color:#fff;padding:8px 14px;border-radius:999px;font-size:0.82rem;font-weight:700;">Open Storefront</a>
+        <button type="button" id="lockAdminBtn" class="btn-dark" style="margin-top:0;">Lock</button>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- 1. Today's Order History & Previous History (1 Day, 1 Week, 1 Month, 1 Year) -->
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <h2 class="card-title" style="margin:0;">1. Today's Order History &amp; Previous History</h2>
+          <div id="todayOrderCountBadge" style="font-size:0.82rem;font-weight:800;color:#7dd3fc;">Today: 0 Orders</div>
+        </div>
+
+        <div class="filter-row">
+          <button type="button" class="btn-dark filter-btn active" id="viewTodayOrdersBtn">Today's Orders</button>
+          <button type="button" class="btn-dark filter-btn" id="togglePrevHistoryBtn">Previous History</button>
+        </div>
+
+        <div id="previousRangeControls" class="filter-row" style="display:none;background:rgba(3,15,29,0.55);padding:10px;border-radius:12px;border:1px solid var(--border);">
+          <button type="button" class="btn-dark filter-btn active" data-range="1d">1 Day</button>
+          <button type="button" class="btn-dark filter-btn" data-range="1w">1 Week</button>
+          <button type="button" class="btn-dark filter-btn" data-range="1m">1 Month</button>
+          <button type="button" class="btn-dark filter-btn" data-range="1y">1 Year</button>
+        </div>
+
+        <div id="ordersHistoryList"></div>
+      </section>
+
+      <!-- 2. Watery Blue Theme, Bubbles & One-Time Welcome Voice -->
+      <section class="card">
+        <h2 class="card-title">2. Watery Blue Theme, Bubbles &amp; One-Time Welcome Voice</h2>
+        <div class="grid-3">
+          <div>
+            <label for="waterPrimaryColorInput">Water Accent Color</label>
+            <input type="color" id="waterPrimaryColorInput" value="#0ea5e9" style="height:40px;padding:2px;" />
+          </div>
+          <div>
+            <label for="waterSecondaryColorInput">Deep Water Base Color</label>
+            <input type="color" id="waterSecondaryColorInput" value="#071e36" style="height:40px;padding:2px;" />
+          </div>
+          <div>
+            <label for="waterBubblesSelect">Floating Bubbles</label>
+            <select id="waterBubblesSelect">
+              <option value="true">Enabled (Clear Bubbles)</option>
+              <option value="false">Disabled</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:8px;">
+          <div>
+            <label for="welcomeVoicePhraseInput">One-Time Welcome Spoken Phrase (No Sound Button on Store)</label>
+            <input type="text" id="welcomeVoicePhraseInput" value="Welcome to Mazed Panel House" />
+          </div>
+          <div>
+            <label for="welcomeVoiceEnabledSelect">One-Time Welcome Voice on Entry</label>
+            <select id="welcomeVoiceEnabledSelect">
+              <option value="true">Enabled (Speak Once &amp; Stop)</option>
+              <option value="false">Disabled</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="button" id="saveWaterAndWelcomeBtn" class="btn-grad">Save Watery Theme &amp; Welcome Voice</button>
+        <div id="waterThemeMsg" class="msg-ok"></div>
+      </section>
+
+      <!-- 3. Store Identity & Notices -->
+      <section class="card">
+        <h2 class="card-title">3. Store Identity &amp; Notices</h2>
+        <div class="grid-3">
+          <div>
+            <label>Brand Name</label>
+            <input type="text" id="brandNameInput" />
+          </div>
+          <div>
+            <label>Brand Subtitle</label>
+            <input type="text" id="brandSubInput" />
+          </div>
+          <div>
+            <label>Logo URL</label>
+            <input type="text" id="logoUrlInput" />
+          </div>
+        </div>
+        <div class="chk-row">
+          <input type="checkbox" id="topNoticeEnabled" />
+          <label for="topNoticeEnabled" style="margin:0;">Enable Top Scrolling Notice</label>
+        </div>
+        <input type="text" id="topNoticeText" placeholder="Top scrolling announcement..." />
+
+        <div class="chk-row">
+          <input type="checkbox" id="bottomNoticeEnabled" />
+          <label for="bottomNoticeEnabled" style="margin:0;">Enable Bottom Notice</label>
+        </div>
+        <textarea id="bottomNoticeText" rows="2" placeholder="Bottom notice..."></textarea>
+        <button type="button" id="saveBrandBtn" class="btn-grad">Save Brand &amp; Notices</button>
+        <div id="brandSaveMsg" class="msg-ok"></div>
+      </section>
+
+      <!-- 4. Startup Popup & Telegram Channels -->
+      <section class="card">
+        <h2 class="card-title">4. Startup Popup &amp; Telegram Channels</h2>
+        <div class="chk-row">
+          <input type="checkbox" id="popupEnabledChk" />
+          <label for="popupEnabledChk" style="margin:0;">Enable Startup Popup</label>
+        </div>
+        <div class="chk-row">
+          <input type="checkbox" id="popupShowChannelsChk" />
+          <label for="popupShowChannelsChk" style="margin:0;">Show Telegram Channel Buttons</label>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>Popup Heading</label>
+            <input type="text" id="popupTitleInput" />
+          </div>
+          <div>
+            <label>Popup Message</label>
+            <input type="text" id="popupMsgInput" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <input type="text" id="newChannelLabel" placeholder="Channel Label" />
+          <input type="url" id="newChannelUrl" placeholder="https://t.me/..." />
+        </div>
+        <button type="button" id="addChannelBtn" class="btn-dark">+ Add Channel</button>
+        <div id="popupChannelsList"></div>
+        <button type="button" id="savePopupBtn" class="btn-grad">Save Popup Settings</button>
+        <div id="popupSaveMsg" class="msg-ok"></div>
+      </section>
+
+      <!-- 5. Banner Slider Manager -->
+      <section class="card">
+        <h2 class="card-title">5. Banner Slider Manager</h2>
+        <div class="grid-3">
+          <input type="text" id="bannerTitleInput" placeholder="Banner Title" />
+          <input type="text" id="bannerSubInput" placeholder="Banner Subtitle" />
+          <input type="text" id="bannerImgInput" placeholder="Banner Image URL" />
+        </div>
+        <button type="button" id="addBannerBtn" class="btn-grad">+ Add Banner</button>
+        <div id="bannersList"></div>
+      </section>
+
+      <!-- 6. Panel & Package Manager -->
+      <section class="card">
+        <h2 class="card-title">6. Panel &amp; Package Manager</h2>
+        <div class="grid-3">
+          <div>
+            <label>Panel Name</label>
+            <input type="text" id="panelNameInput" placeholder="Panel Name" />
+          </div>
+          <div>
+            <label>Category</label>
+            <select id="panelCatSelect">
+              <option value="ROOT">ROOT</option>
+              <option value="NON ROOT">NON ROOT</option>
+              <option value="iOS">iOS</option>
+              <option value="PC PANEL">PC PANEL</option>
+              <option value="GUILD BOT">GUILD BOT</option>
+            </select>
+          </div>
+          <div>
+            <label>Features</label>
+            <input type="text" id="panelFeaturesInput" placeholder="Smooth aim, ESP" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>Panel Thumbnail URL or Upload</label>
+            <input type="text" id="panelImgInput" placeholder="https://..." />
+            <input type="file" id="panelFileInput" accept="image/*" />
+          </div>
+          <div>
+            <label>Package Duration / Name &amp; Price (৳)</label>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="pkgLabelInput" placeholder="e.g. 1 Day / 7 Days" />
+              <input type="number" id="pkgPriceInput" placeholder="Price ৳" />
+              <button type="button" id="addDraftPkgBtn" class="btn-dark" style="margin-top:4px;">+ Add</button>
+            </div>
+            <div id="draftPkgsView" style="font-size:0.78rem;color:var(--muted);margin-top:6px;">No packages added yet.</div>
+          </div>
+        </div>
+        <div class="chk-row">
+          <input type="checkbox" id="panelPinnedChk" />
+          <label for="panelPinnedChk" style="margin:0;">Pin Panel to Top</label>
+        </div>
+        <button type="button" id="addPanelBtn" class="btn-grad">+ Add Panel to Store</button>
+        <div id="panelSaveMsg" class="msg-ok"></div>
+        <div id="panelsList"></div>
+      </section>
+
+      <!-- 7. Payment Methods & Socials -->
+      <section class="card">
+        <h2 class="card-title">7. Payment Methods &amp; Social Links</h2>
+        <div class="grid-2">
+          <div>
+            <div class="chk-row"><input type="checkbox" id="bkashEnabled" /><label for="bkashEnabled" style="margin:0;">bKash</label></div>
+            <input type="text" id="bkashNumber" placeholder="bKash Number" />
+          </div>
+          <div>
+            <div class="chk-row"><input type="checkbox" id="nagadEnabled" /><label for="nagadEnabled" style="margin:0;">Nagad</label></div>
+            <input type="text" id="nagadNumber" placeholder="Nagad Number" />
+          </div>
+          <div>
+            <div class="chk-row"><input type="checkbox" id="rocketEnabled" /><label for="rocketEnabled" style="margin:0;">Rocket</label></div>
+            <input type="text" id="rocketNumber" placeholder="Rocket Number" />
+          </div>
+          <div>
+            <div class="chk-row"><input type="checkbox" id="upayEnabled" /><label for="upayEnabled" style="margin:0;">Upay</label></div>
+            <input type="text" id="upayNumber" placeholder="Upay Number" />
+          </div>
+        </div>
+        <div class="grid-3" style="margin-top:10px;">
+          <div>
+            <div class="chk-row"><input type="checkbox" id="ytEnabled" /><label for="ytEnabled" style="margin:0;">YouTube</label></div>
+            <input type="url" id="ytUrl" placeholder="YouTube URL" />
+          </div>
+          <div>
+            <div class="chk-row"><input type="checkbox" id="ttEnabled" /><label for="ttEnabled" style="margin:0;">TikTok</label></div>
+            <input type="url" id="ttUrl" placeholder="TikTok URL" />
+          </div>
+          <div>
+            <div class="chk-row"><input type="checkbox" id="dcEnabled" /><label for="dcEnabled" style="margin:0;">Discord</label></div>
+            <input type="url" id="dcUrl" placeholder="Discord URL" />
+          </div>
+        </div>
+        <button type="button" id="savePaymentsSocialBtn" class="btn-grad">Save Payments &amp; Socials</button>
+        <div id="paySocialMsg" class="msg-ok"></div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDqzL-6MtvpthQJIDesIasukPrDxjyAcJw",
+      authDomain: "mazedpanelhouse.com",
+      databaseURL: "https://mazed-panel-house-default-rtdb.firebaseio.com",
+      projectId: "mazed-panel-house",
+      storageBucket: "mazed-panel-house.firebasestorage.app",
+      messagingSenderId: "330997308435",
+      appId: "1:330997308435:web:c5e78c62ddc5acf7a8b3e6",
+      measurementId: "G-8PKDHT118T"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const storeRef = ref(db, 'mazed_store_live');
+    const ordersRef = ref(db, 'mazed_orders_live');
+
+    const ADMIN_PASS = 'mazedadmin123';
+    let storeState = {
+      brandName: 'MAZED PANEL HOUSE',
+      brandSub: 'VERIFIED GAMING PANEL STORE',
+      logoUrl: '',
+      waterTheme: { primaryColor: '#0ea5e9', secondaryColor: '#071e36', bubblesEnabled: true },
+      welcomeVoice: { enabled: true, phrase: 'Welcome to Mazed Panel House' },
+      topNotice: { enabled: false, text: '' },
+      bottomNotice: { enabled: false, text: '' },
+      popup: { enabled: false, title: '', message: '', showChannels: false, channels: [] },
+      banners: [],
+      panels: [],
+      payments: { bkash: {}, nagad: {}, rocket: {}, upay: {} },
+      socials: {}
+    };
+    let draftPkgs = {};
+    let allOrders = [];
+    let currentViewMode = 'today';
+    let activePrevRange = '1d';
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    document.getElementById('adminUnlockBtn').addEventListener('click', () => {
+      if (document.getElementById('adminPassGateInput').value.trim() === ADMIN_PASS) {
+        document.getElementById('adminGateBox').classList.add('hidden');
+        document.getElementById('adminMainWrap').classList.remove('hidden');
+      } else {
+        document.getElementById('adminGateErr').textContent = 'Incorrect password.';
+      }
+    });
+    document.getElementById('lockAdminBtn').addEventListener('click', () => {
+      document.getElementById('adminMainWrap').classList.add('hidden');
+      document.getElementById('adminGateBox').classList.remove('hidden');
+    });
+
+    function getLocalDateKey(ts) {
+      const d = new Date(ts || Date.now());
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function renderOrders() {
+      const now = Date.now();
+      const todayKey = getLocalDateKey(now);
+      const todays = allOrders.filter((o) => getLocalDateKey(o.createdAtMs) === todayKey);
+      document.getElementById('todayOrderCountBadge').textContent = `Today (${todayKey}): ${todays.length} Orders`;
+
+      let items = todays;
+      if (currentViewMode === 'previous') {
+        const rangeDaysMap = { '1d': 1, '1w': 7, '1m': 30, '1y': 365 };
+        const days = rangeDaysMap[activePrevRange] || 1;
+        const cutoffMs = now - days * 24 * 60 * 60 * 1000;
+        items = allOrders.filter((o) => {
+          const ms = Number(o.createdAtMs || 0);
+          return getLocalDateKey(ms) !== todayKey && ms >= cutoffMs;
+        });
+      }
+
+      const list = document.getElementById('ordersHistoryList');
+      if (!items.length) {
+        list.innerHTML = `<p style="color:var(--muted);font-size:0.84rem;margin-top:10px;">No orders found for this view.</p>`;
+        return;
+      }
+      list.innerHTML = items.map((o) => `
+        <div class="item-row">
+          <div>
+            <strong>${esc(o.panelName || 'Panel Order')}</strong> — <span style="color:#7dd3fc;font-weight:700;">৳${esc(o.amount || 0)}</span>
+            <div style="font-size:0.78rem;color:var(--muted);">Date: ${getLocalDateKey(o.createdAtMs)} | Customer: ${esc(o.customer || '-')} | TrxID: ${esc(o.trxId || '-')}</div>
+          </div>
+          <span style="font-size:0.78rem;font-weight:700;color:var(--ok);">${esc(o.status || 'Recorded')}</span>
+        </div>
+      `).join('');
+    }
+
+    function syncForms() {
+      const s = storeState;
+      if (s.waterTheme) {
+        document.getElementById('waterPrimaryColorInput').value = s.waterTheme.primaryColor || '#0ea5e9';
+        document.getElementById('waterSecondaryColorInput').value = s.waterTheme.secondaryColor || '#071e36';
+        document.getElementById('waterBubblesSelect').value = String(s.waterTheme.bubblesEnabled !== false);
+      }
+      if (s.welcomeVoice) {
+        document.getElementById('welcomeVoicePhraseInput').value = s.welcomeVoice.phrase || 'Welcome to Mazed Panel House';
+        document.getElementById('welcomeVoiceEnabledSelect').value = String(s.welcomeVoice.enabled !== false);
+      }
+      document.getElementById('brandNameInput').value = s.brandName || '';
+      document.getElementById('brandSubInput').value = s.brandSub || '';
+      document.getElementById('logoUrlInput').value = s.logoUrl || '';
+      document.getElementById('topNoticeEnabled').checked = Boolean(s.topNotice && s.topNotice.enabled);
+      document.getElementById('topNoticeText').value = (s.topNotice && s.topNotice.text) || '';
+      document.getElementById('bottomNoticeEnabled').checked = Boolean(s.bottomNotice && s.bottomNotice.enabled);
+      document.getElementById('bottomNoticeText').value = (s.bottomNotice && s.bottomNotice.text) || '';
+
+      const pop = s.popup || {};
+      document.getElementById('popupEnabledChk').checked = Boolean(pop.enabled);
+      document.getElementById('popupShowChannelsChk').checked = Boolean(pop.showChannels);
+      document.getElementById('popupTitleInput').value = pop.title || '';
+      document.getElementById('popupMsgInput').value = pop.message || '';
+
+      const chList = document.getElementById('popupChannelsList');
+      const chans = Array.isArray(pop.channels) ? pop.channels : [];
+      chList.innerHTML = chans.map((c, idx) => `
+        <div class="item-row">
+          <span><strong>${esc(c.label)}</strong> (${esc(c.url)})</span>
+          <button type="button" class="btn-danger" data-del-ch="${idx}" style="margin-top:0;">Remove</button>
+        </div>
+      `).join('');
+      chList.querySelectorAll('[data-del-ch]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          storeState.popup.channels.splice(Number(btn.getAttribute('data-del-ch')), 1);
+          await set(storeRef, storeState);
+        });
+      });
+
+      const bList = document.getElementById('bannersList');
+      const banners = Array.isArray(s.banners) ? s.banners : [];
+      bList.innerHTML = banners.map((b, idx) => `
+        <div class="item-row">
+          <span><strong>${esc(b.title || 'Banner')}</strong> — ${esc(b.subtitle || '')}</span>
+          <button type="button" class="btn-danger" data-del-ban="${idx}" style="margin-top:0;">Delete</button>
+        </div>
+      `).join('');
+      bList.querySelectorAll('[data-del-ban]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          storeState.banners.splice(Number(btn.getAttribute('data-del-ban')), 1);
+          await set(storeRef, storeState);
+        });
+      });
+
+      const pList = document.getElementById('panelsList');
+      const panels = Array.isArray(s.panels) ? s.panels : [];
+      pList.innerHTML = panels.map((p) => `
+        <div class="item-row">
+          <div>
+            <strong>${esc(p.name)}</strong> (${esc(p.category || 'PANEL')})
+            <div style="font-size:0.78rem;color:var(--muted);">${esc(Object.entries(p.packages || {}).map(([k, v]) => `${k}: ৳${v}`).join(' | '))}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-dark" data-pin-pan="${esc(p.id)}" style="margin-top:0;">${p.pinned ? 'Unpin' : 'Pin'}</button>
+            <button type="button" class="btn-danger" data-del-pan="${esc(p.id)}" style="margin-top:0;">Delete</button>
+          </div>
+        </div>
+      `).join('');
+      pList.querySelectorAll('[data-pin-pan]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-pin-pan');
+          storeState.panels = storeState.panels.map((x) => x.id === id ? { ...x, pinned: !x.pinned } : x);
+          await set(storeRef, storeState);
+        });
+      });
+      pList.querySelectorAll('[data-del-pan]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-del-pan');
+          storeState.panels = storeState.panels.filter((x) => x.id !== id);
+          await set(storeRef, storeState);
+        });
+      });
+
+      const pm = s.payments || {};
+      ['bkash', 'nagad', 'rocket', 'upay'].forEach((k) => {
+        document.getElementById(`${k}Enabled`).checked = Boolean(pm[k] && pm[k].enabled);
+        document.getElementById(`${k}Number`).value = (pm[k] && pm[k].number) || '';
+      });
+      const soc = s.socials || {};
+      document.getElementById('ytEnabled').checked = Boolean(soc.youtubeEnabled);
+      document.getElementById('ytUrl').value = soc.youtubeUrl || '';
+      document.getElementById('ttEnabled').checked = Boolean(soc.tiktokEnabled);
+      document.getElementById('ttUrl').value = soc.tiktokUrl || '';
+      document.getElementById('dcEnabled').checked = Boolean(soc.discordEnabled);
+      document.getElementById('dcUrl').value = soc.discordUrl || '';
+    }
+
+    onValue(storeRef, (snap) => {
+      if (snap.exists()) {
+        storeState = { ...storeState, ...(snap.val() || {}) };
+        syncForms();
+      }
+    });
+
+    onValue(ordersRef, (snap) => {
+      const raw = snap.val() || {};
+      allOrders = Object.values(raw).filter((x) => x && typeof x === 'object').sort((a, b) => Number(b.createdAtMs || 0) - Number(a.createdAtMs || 0));
+      renderOrders();
+    });
+
+    document.getElementById('saveWaterAndWelcomeBtn').addEventListener('click', async () => {
+      storeState.waterTheme = {
+        primaryColor: document.getElementById('waterPrimaryColorInput').value,
+        secondaryColor: document.getElementById('waterSecondaryColorInput').value,
+        bubblesEnabled: document.getElementById('waterBubblesSelect').value === 'true'
+      };
+      storeState.welcomeVoice = {
+        enabled: document.getElementById('welcomeVoiceEnabledSelect').value === 'true',
+        phrase: document.getElementById('welcomeVoicePhraseInput').value.trim() || 'Welcome to Mazed Panel House'
+      };
+      await set(storeRef, storeState);
+      const m = document.getElementById('waterThemeMsg');
+      m.textContent = 'Watery theme & one-time welcome voice saved!';
+      setTimeout(() => { m.textContent = ''; }, 3000);
+    });
+
+    document.getElementById('saveBrandBtn').addEventListener('click', async () => {
+      storeState.brandName = document.getElementById('brandNameInput').value.trim() || 'MAZED PANEL HOUSE';
+      storeState.brandSub = document.getElementById('brandSubInput').value.trim();
+      storeState.logoUrl = document.getElementById('logoUrlInput').value.trim();
+      storeState.topNotice = { enabled: document.getElementById('topNoticeEnabled').checked, text: document.getElementById('topNoticeText').value.trim() };
+      storeState.bottomNotice = { enabled: document.getElementById('bottomNoticeEnabled').checked, text: document.getElementById('bottomNoticeText').value.trim() };
+      await set(storeRef, storeState);
+      const m = document.getElementById('brandSaveMsg');
+      m.textContent = 'Brand & notices saved!';
+      setTimeout(() => { m.textContent = ''; }, 3000);
+    });
+
+    document.getElementById('addChannelBtn').addEventListener('click', async () => {
+      const label = document.getElementById('newChannelLabel').value.trim();
+      const url = document.getElementById('newChannelUrl').value.trim();
+      if (!url) return;
+      storeState.popup = storeState.popup || { channels: [] };
+      storeState.popup.channels = Array.isArray(storeState.popup.channels) ? storeState.popup.channels : [];
+      storeState.popup.channels.push({ label: label || 'Telegram', url });
+      document.getElementById('newChannelLabel').value = '';
+      document.getElementById('newChannelUrl').value = '';
+      await set(storeRef, storeState);
+    });
+
+    document.getElementById('savePopupBtn').addEventListener('click', async () => {
+      storeState.popup = {
+        ...(storeState.popup || {}),
+        enabled: document.getElementById('popupEnabledChk').checked,
+        showChannels: document.getElementById('popupShowChannelsChk').checked,
+        title: document.getElementById('popupTitleInput').value.trim(),
+        message: document.getElementById('popupMsgInput').value.trim()
+      };
+      await set(storeRef, storeState);
+      const m = document.getElementById('popupSaveMsg');
+      m.textContent = 'Popup settings saved!';
+      setTimeout(() => { m.textContent = ''; }, 3000);
+    });
+
+    document.getElementById('addBannerBtn').addEventListener('click', async () => {
+      const title = document.getElementById('bannerTitleInput').value.trim();
+      const subtitle = document.getElementById('bannerSubInput').value.trim();
+      const image = document.getElementById('bannerImgInput').value.trim();
+      if (!title && !subtitle && !image) return;
+      storeState.banners = Array.isArray(storeState.banners) ? storeState.banners : [];
+      storeState.banners.push({ title, subtitle, image });
+      document.getElementById('bannerTitleInput').value = '';
+      document.getElementById('bannerSubInput').value = '';
+      document.getElementById('bannerImgInput').value = '';
+      await set(storeRef, storeState);
+    });
+
+    document.getElementById('panelFileInput').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { document.getElementById('panelImgInput').value = r.result; };
+      r.readAsDataURL(f);
+    });
+
+    document.getElementById('addDraftPkgBtn').addEventListener('click', () => {
+      const lbl = document.getElementById('pkgLabelInput').value.trim();
+      const pr = Number(document.getElementById('pkgPriceInput').value || 0);
+      if (!lbl || pr <= 0) return;
+      draftPkgs[lbl] = pr;
+      document.getElementById('pkgLabelInput').value = '';
+      document.getElementById('pkgPriceInput').value = '';
+      document.getElementById('draftPkgsView').textContent = Object.entries(draftPkgs).map(([k, v]) => `${k}: ৳${v}`).join(' | ');
+    });
+
+    document.getElementById('addPanelBtn').addEventListener('click', async () => {
+      const name = document.getElementById('panelNameInput').value.trim();
+      if (!name || !Object.keys(draftPkgs).length) return;
+      storeState.panels = Array.isArray(storeState.panels) ? storeState.panels : [];
+      storeState.panels.push({
+        id: 'pan_' + Date.now(),
+        name,
+        category: document.getElementById('panelCatSelect').value,
+        features: document.getElementById('panelFeaturesInput').value.trim(),
+        image: document.getElementById('panelImgInput').value.trim(),
+        pinned: document.getElementById('panelPinnedChk').checked,
+        packages: { ...draftPkgs }
+      });
+      draftPkgs = {};
+      document.getElementById('panelNameInput').value = '';
+      document.getElementById('panelFeaturesInput').value = '';
+      document.getElementById('panelImgInput').value = '';
+      document.getElementById('draftPkgsView').textContent = 'No packages added yet.';
+      await set(storeRef, storeState);
+      const m = document.getElementById('panelSaveMsg');
+      m.textContent = 'Panel added!';
+      setTimeout(() => { m.textContent = ''; }, 3000);
+    });
+
+    document.getElementById('savePaymentsSocialBtn').addEventListener('click', async () => {
+      storeState.payments = {};
+      ['bkash', 'nagad', 'rocket', 'upay'].forEach((k) => {
+        storeState.payments[k] = {
+          enabled: document.getElementById(`${k}Enabled`).checked,
+          number: document.getElementById(`${k}Number`).value.trim(),
+          type: 'Send Money'
+        };
+      });
+      storeState.socials = {
+        youtubeEnabled: document.getElementById('ytEnabled').checked,
+        youtubeUrl: document.getElementById('ytUrl').value.trim(),
+        tiktokEnabled: document.getElementById('ttEnabled').checked,
+        tiktokUrl: document.getElementById('ttUrl').value.trim(),
+        discordEnabled: document.getElementById('dcEnabled').checked,
+        discordUrl: document.getElementById('dcUrl').value.trim()
+      };
+      await set(storeRef, storeState);
+      const m = document.getElementById('paySocialMsg');
+      m.textContent = 'Payments & socials saved!';
+      setTimeout(() => { m.textContent = ''; }, 3000);
+    });
+
+    document.getElementById('viewTodayOrdersBtn').addEventListener('click', () => {
+      currentViewMode = 'today';
+      document.getElementById('viewTodayOrdersBtn').classList.add('active');
+      document.getElementById('togglePrevHistoryBtn').classList.remove('active');
+      document.getElementById('previousRangeControls').style.display = 'none';
+      renderOrders();
+    });
+
+    document.getElementById('togglePrevHistoryBtn').addEventListener('click', () => {
+      currentViewMode = 'previous';
+      document.getElementById('togglePrevHistoryBtn').classList.add('active');
+      document.getElementById('viewTodayOrdersBtn').classList.remove('active');
+      document.getElementById('previousRangeControls').style.display = 'flex';
+      renderOrders();
+    });
+
+    document.querySelectorAll('#previousRangeControls [data-range]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activePrevRange = btn.getAttribute('data-range');
+        document.querySelectorAll('#previousRangeControls [data-range]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentViewMode = 'previous';
+        renderOrders();
+      });
+    });
+  </script>
+</body>
+</html>
