@@ -1,0 +1,2721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mazed Panel House</title>
+  <style>
+    :root {
+      --bg: #07050c;
+      --card: #120d1f;
+      --card-2: #19132b;
+      --text: #f5f3ff;
+      --muted: #a79ec2;
+      --border: #2c2147;
+      --pink: #ec4899;
+      --purple: #8b5cf6;
+      --grad: linear-gradient(90deg, #8b5cf6 0%, #ec4899 100%);
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #180f2e 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(12, 8, 22, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid rgba(236, 72, 153, 0.45);
+      background: var(--card-2);
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 1rem; font-weight: 800; letter-spacing: 0.3px; line-height: 1.15; }
+    .brand-sub { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-btn.primary {
+      background: var(--grad);
+      border: none;
+      color: #fff;
+    }
+    .container { max-width: 920px; margin: 0 auto; padding: 14px 14px 20px; }
+
+    /* Right-to-Left Marquee Scroll */
+    .top-marquee-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+    .marquee-track {
+      display: inline-block;
+      white-space: nowrap;
+      font-size: 0.84rem;
+      color: #f9a8d4;
+      font-weight: 600;
+      padding-left: 100%;
+      animation: marqueeRightToLeft 16s linear infinite;
+    }
+    @keyframes marqueeRightToLeft {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-200%); }
+    }
+
+    .slider-card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, #1d1236, #2b123b);
+      min-height: 166px;
+      display: flex;
+      align-items: flex-end;
+      padding: 16px;
+      margin-bottom: 14px;
+      background-size: cover;
+      background-position: center;
+      cursor: pointer;
+    }
+    .slider-card.no-link { cursor: default; }
+    .slider-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(7,5,12,0.14) 0%, rgba(7,5,12,0.9) 100%);
+    }
+    .slider-content { position: relative; z-index: 2; max-width: 78%; }
+    .slider-title { margin: 0 0 4px 0; font-size: 1.15rem; font-weight: 800; }
+    .slider-sub { margin: 0; font-size: 0.84rem; color: #ddd6fe; }
+    .slider-controls { position: relative; z-index: 2; margin-left: auto; display: flex; gap: 6px; }
+    .slider-btn {
+      width: 30px; height: 30px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(15,10,28,0.75);
+      color: #fff; font-weight: 700; cursor: pointer;
+    }
+
+    .cat-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .cat-bar::-webkit-scrollbar { display: none; }
+    .cat-chip {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .cat-chip.active {
+      background: var(--grad);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .panels-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 560px) {
+      .panels-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    }
+    .panel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .panel-thumb-wrap { position: relative; aspect-ratio: 16 / 10; background: var(--card-2); overflow: hidden; }
+    .panel-thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cat-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(12, 8, 22, 0.86);
+      border: 1px solid rgba(236, 72, 153, 0.5);
+      color: #f9a8d4;
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .maint-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(245, 158, 11, 0.92);
+      color: #111827;
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .panel-body { padding: 11px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .panel-name { font-size: 0.9rem; font-weight: 800; line-height: 1.25; }
+    .panel-feats { font-size: 0.74rem; color: var(--muted); line-height: 1.35; }
+    .panel-price { font-size: 0.84rem; font-weight: 800; color: #f472b6; margin-top: auto; }
+    .pkg-btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 10px;
+      background: var(--grad);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pkg-btn.maint {
+      background: #2b2238;
+      color: #fcd34d;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+    .section-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+    .social-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .social-link-btn {
+      text-decoration: none;
+      text-align: center;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: block;
+    }
+    .tg-join-btn {
+      margin-top: 10px;
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: #0284c7;
+      color: #fff;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .floating-support {
+      position: fixed;
+      right: 16px;
+      bottom: 72px;
+      z-index: 45;
+      background: var(--grad);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      box-shadow: 0 8px 24px rgba(236, 72, 153, 0.35);
+      cursor: pointer;
+    }
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 45;
+      background: rgba(12, 8, 22, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 6px 0;
+    }
+    .nav-item {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 5px 6px;
+      cursor: pointer;
+    }
+    .nav-item.active { color: #f472b6; }
+    .nav-icon-wrap {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .nav-item.active .nav-icon-wrap {
+      background: rgba(236, 72, 153, 0.16);
+      border-color: rgba(236, 72, 153, 0.55);
+      color: #f472b6;
+    }
+    .nav-profile-ring {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 1.5px solid var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--card-2);
+    }
+    .nav-item.active .nav-profile-ring {
+      border-color: #f472b6;
+      box-shadow: 0 0 0 1px rgba(236, 72, 153, 0.35);
+    }
+    .nav-profile-ring img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 3, 9, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 90;
+    }
+    .modal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 18px;
+    }
+    .modal-title { margin: 0 0 8px 0; font-size: 1.05rem; font-weight: 800; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 0.9rem;
+    }
+    .btn-primary {
+      width: 100%;
+      background: var(--grad);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pkg-option {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-top: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pkg-option:hover { border-color: var(--pink); }
+    .msg-warn { color: var(--warn); font-size: 0.84rem; margin-top: 8px; }
+    .msg-ok { color: var(--ok); font-size: 0.84rem; margin-top: 8px; font-weight: 600; }
+    .msg-err { color: var(--danger); font-size: 0.84rem; margin-top: 8px; }
+    .avatar-circle {
+      width: 78px; height: 78px; border-radius: 50%;
+      object-fit: cover; border: 2px solid var(--pink);
+      background: var(--card-2);
+    }
+    .pin-badge {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      background: rgba(139, 92, 246, 0.92);
+      color: #fff;
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+    .profile-page-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 6px;
+    }
+
+    /* Professional Auth Modal & Security Enhancements */
+    .auth-card-pro {
+      background: linear-gradient(160deg, #161026 0%, #0e0a19 100%);
+      border: 1px solid rgba(236, 72, 153, 0.35);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(139, 92, 246, 0.18);
+      border-radius: 20px;
+      padding: 20px;
+      position: relative;
+    }
+    .auth-header-pro {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .auth-brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .auth-close-x {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--muted);
+      font-size: 1.1rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .auth-close-x:hover { color: #fff; border-color: var(--pink); }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin: 12px 0;
+    }
+    .auth-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .auth-tab-btn.active {
+      background: var(--grad);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(236, 72, 153, 0.3);
+    }
+    .google-pro-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #ffffff;
+      color: #111827;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .google-pro-btn:hover { background: #f9fafb; }
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0 8px 0;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .input-group-pro {
+      position: relative;
+      margin-top: 8px;
+    }
+    .input-group-pro input {
+      margin-top: 0;
+      padding-right: 54px;
+      border-radius: 11px;
+      transition: border-color 0.18s ease;
+    }
+    .input-group-pro input:focus, .auth-card-pro input:focus {
+      outline: none;
+      border-color: var(--pink);
+    }
+    .toggle-pw-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: #f9a8d4;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .pw-strength-wrap {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .pw-strength-bar {
+      flex: 1;
+      height: 5px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .pw-strength-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--danger);
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+    .auth-security-foot {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.73rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+
+    /* Loading Screen with Blurred & Dimmed Profile Pic */
+    #mphPreloader {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #07050c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: opacity 0.38s ease, visibility 0.38s ease;
+    }
+    #mphPreloader.hide-preloader {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #mphPreloaderBgImg {
+      position: absolute;
+      inset: -24px;
+      width: calc(100% + 48px);
+      height: calc(100% + 48px);
+      object-fit: cover;
+      filter: blur(18px) brightness(0.28) saturate(1.2);
+      transform: scale(1.06);
+    }
+    #mphPreloaderCenter {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+      padding: 20px;
+    }
+    .mph-loader-ring-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mph-loader-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      border-top-color: #ec4899;
+      border-right-color: #8b5cf6;
+      animation: mphSpin 1.05s linear infinite;
+    }
+    #mphPreloaderAvatar {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      object-fit: cover;
+      filter: blur(1.4px) brightness(0.78);
+      border: 2px solid rgba(236, 72, 153, 0.55);
+      box-shadow: 0 0 28px rgba(236, 72, 153, 0.35);
+    }
+    @keyframes mphSpin {
+      to { transform: rotate(360deg); }
+    }
+    .mph-loader-brand {
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: #f5f3ff;
+      text-shadow: 0 2px 14px rgba(0,0,0,0.85);
+    }
+    .mph-loader-sub {
+      font-size: 0.76rem;
+      color: #d8b4fe;
+      font-weight: 600;
+    }
+
+    /* Image-inspired Login Card Styling */
+    .auth-card-pro {
+      background: linear-gradient(165deg, rgba(20, 16, 36, 0.96) 0%, rgba(11, 9, 20, 0.98) 100%);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      box-shadow: 0 0 36px rgba(236, 72, 153, 0.16), 0 24px 60px rgba(0, 0, 0, 0.82);
+      border-radius: 22px;
+      padding: 22px;
+      position: relative;
+    }
+    .auth-logo-halo {
+      width: 66px;
+      height: 66px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, #f59e0b, #ec4899, #8b5cf6);
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.32);
+    }
+    .auth-logo-halo img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      background: var(--card-2);
+    }
+    .auth-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.78rem;
+    }
+    .auth-keep-chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #e5e7eb;
+      cursor: pointer;
+      user-select: none;
+    }
+    .auth-keep-chk input {
+      width: auto;
+      margin: 0;
+      accent-color: #f59e0b;
+    }
+    .auth-2fa-pill {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+    .auth-submit-warm {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: linear-gradient(90deg, #f59e0b 0%, #ec4899 100%);
+      box-shadow: 0 8px 22px rgba(236, 72, 153, 0.28);
+      cursor: pointer;
+    }
+    .auth-submit-warm:hover { filter: brightness(1.06); }
+    .auth-e2e-note {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- Loading Screen with Blurred & Dimmed Mazed Panel House Profile Pic -->
+  <div id="mphPreloader">
+    <img id="mphPreloaderBgImg" src="https://via.placeholder.com/400x400/19132b/f472b6?text=MPH" alt="" aria-hidden="true" />
+    <div id="mphPreloaderCenter">
+      <div class="mph-loader-ring-wrap">
+        <div class="mph-loader-ring"></div>
+        <img id="mphPreloaderAvatar" src="https://via.placeholder.com/160x160/19132b/f472b6?text=MPH" alt="Mazed Panel House" />
+      </div>
+      <div class="mph-loader-brand">MAZED PANEL HOUSE</div>
+      <div class="mph-loader-sub">Loading encrypted storefront...</div>
+    </div>
+  </div>
+
+  <div id="storeClosedScreen" class="hidden" style="min-height:100vh;width:100%;display:flex;align-items:center;justify-content:center;padding:18px;text-align:center;background:radial-gradient(circle at center, #111836 0%, #050814 75%);">
+    <div style="max-width:480px;width:100%;padding:32px 22px;">
+      <h2 id="closedScreenHeading" style="margin:0 0 12px 0;font-size:1.45rem;font-weight:900;letter-spacing:2.5px;color:#8b5cf6;text-transform:uppercase;">ACCESS DENIED</h2>
+      <p id="closedScreenMsgText" style="margin:0 0 10px 0;font-size:0.92rem;color:#cbd5e1;line-height:1.55;"></p>
+      <p id="closedScreenScheduleText" style="margin:0;font-size:0.82rem;color:#94a3b8;font-weight:700;"></p>
+    </div>
+  </div>
+
+    <!-- Background Muted Video & Falling Particles Layer -->
+  <video id="mphBgVideo" class="hidden" autoplay loop muted playsinline preload="metadata" style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;opacity:0.26;filter:blur(2px) saturate(1.1);"></video>
+  <canvas id="mphFallingCanvas" style="position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:0.75;"></canvas>
+
+  <div id="storeMainWrapper" style="position:relative;z-index:2;">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <img id="headerLogo" class="brand-logo" src="https://via.placeholder.com/80x80/19132b/f472b6?text=MPH" alt="Logo" />
+        <div>
+          <div class="brand-title">MAZED PANEL HOUSE</div>
+          <div class="brand-sub">VERIFIED GAMING PANEL STORE</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="topAuthBtn" class="pill-btn primary">Login / Sign Up</button>
+      </div>
+    </header>
+
+    <!-- Dedicated Home Page Screen -->
+    <main id="homeSection" class="container">
+      <div id="topNoticeWrap" class="top-marquee-box hidden">
+        <div id="topNoticeText" class="marquee-track"></div>
+      </div>
+
+      <section id="bannerSlider" class="slider-card no-link hidden">
+        <div id="sliderScrim" class="slider-scrim"></div>
+        <div class="slider-content">
+          <h2 id="sliderTitle" class="slider-title hidden"></h2>
+          <p id="sliderSub" class="slider-sub hidden"></p>
+        </div>
+        <div id="sliderNav" class="slider-controls hidden">
+          <button type="button" id="prevSlideBtn" class="slider-btn">&lsaquo;</button>
+          <button type="button" id="nextSlideBtn" class="slider-btn">&rsaquo;</button>
+        </div>
+      </section>
+
+      <div id="categoryBar" class="cat-bar">
+        <button type="button" class="cat-chip active" data-cat="ALL">All Panels</button>
+        <button type="button" class="cat-chip" data-cat="ROOT">ROOT</button>
+        <button type="button" class="cat-chip" data-cat="NON ROOT">NON ROOT</button>
+        <button type="button" class="cat-chip" data-cat="iOS">iOS</button>
+        <button type="button" class="cat-chip" data-cat="PC PANEL">PC PANEL</button>
+        <button type="button" class="cat-chip" data-cat="GUILD BOT">GUILD BOT</button>
+      </div>
+
+      <div id="panelsGrid" class="panels-grid"></div>
+
+      <div id="bottomNoticeBox" class="section-box hidden">
+        <h3 style="margin:0 0 6px 0;font-size:0.98rem;">Important Notice</h3>
+        <p id="bottomNoticeText" style="margin:0;font-size:0.86rem;color:var(--muted);line-height:1.5;"></p>
+      </div>
+
+      <div id="socialSection" class="section-box hidden">
+        <h3 style="margin:0 0 4px 0;font-size:0.98rem;">Official Social Channels</h3>
+        <p style="margin:0;font-size:0.82rem;color:var(--muted);">Stay connected with our official channels and social links.</p>
+        <div id="socialGrid" class="social-row"></div>
+        <div id="footerTgLinks"></div>
+      </div>
+    </main>
+
+    <!-- Dedicated Profile Page Screen -->
+    <section id="profileSection" class="container hidden">
+      <div class="profile-page-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+          <h2 style="margin:0;font-size:1.15rem;font-weight:800;">User Profile</h2>
+          <button type="button" id="profileBackHomeBtn" class="pill-btn">Back to Home</button>
+        </div>
+
+        <div id="profileLoggedOutView">
+          <p style="font-size:0.88rem;color:var(--muted);margin:0 0 12px 0;">You are not logged in yet. Please log in or create an account to manage your profile.</p>
+          <button type="button" id="profileOpenAuthBtn" class="btn-primary">Login / Register Account</button>
+        </div>
+
+        <div id="profileLoggedInView" class="hidden">
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+            <img id="profileAvatarImg" class="avatar-circle" src="" alt="Avatar" />
+            <div>
+              <div id="profileDisplayUsername" style="font-weight:800;font-size:1.05rem;color:#fff;"></div>
+              <div id="profileDisplayId" style="font-size:0.84rem;color:#f9a8d4;font-weight:600;margin-top:2px;"></div>
+              <div id="profileDisplayPhone" style="font-size:0.78rem;color:var(--muted);margin-top:2px;"></div>
+              <label style="display:inline-block;margin-top:8px;font-size:0.8rem;color:#f472b6;font-weight:700;cursor:pointer;">
+                Change Profile Picture
+                <input type="file" id="profilePicInput" accept="image/*" class="hidden" />
+              </label>
+            </div>
+          </div>
+          <button type="button" id="profileLogoutBtn" class="btn-secondary">Logout</button>
+        </div>
+      </div>
+    </section>
+
+    <button type="button" id="floatingSupportBtn" class="floating-support">Support</button>
+
+    <nav class="bottom-nav">
+      <button type="button" id="navHomeBtn" class="nav-item active">
+        <span class="nav-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5 9.5V20h14V9.5"></path>
+            <path d="M9.5 20v-6h5v6"></path>
+          </svg>
+        </span>
+        <span>Home</span>
+      </button>
+      <button type="button" id="navProfileBtn" class="nav-item">
+        <span class="nav-profile-ring" aria-hidden="true">
+          <img id="navProfileAvatar" src="https://via.placeholder.com/64/19132b/f472b6?text=P" alt="Profile" />
+        </span>
+        <span>Profile</span>
+      </button>
+    </nav>
+
+    <!-- Startup Update Popup Modal -->
+    <div id="updatePopupModal" class="modal-bg">
+      <div class="modal-card" style="position:relative;overflow:hidden;text-align:center;">
+        <img id="popupDimBannerImg" src="" alt="" aria-hidden="true" style="position:absolute;inset:-14px;width:calc(100% + 28px);height:calc(100% + 28px);object-fit:cover;filter:blur(8px) brightness(0.22);pointer-events:none;z-index:0;" />
+        <div style="position:relative;z-index:1;">
+          <div style="width:52px;height:52px;margin:0 auto 10px;border-radius:50%;background:rgba(236,72,153,0.18);border:1px solid var(--pink);display:flex;align-items:center;justify-content:center;font-size:1.3rem;">&#128226;</div>
+          <h3 id="popupHeading" class="modal-title">Important Update!</h3>
+          <p id="popupBodyText" style="margin:0 0 12px 0;font-size:0.88rem;color:#e9d5ff;line-height:1.45;"></p>
+          <div id="popupChannelsBox"></div>
+          <button type="button" id="closePopupBtn" class="btn-secondary">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Package Selection Modal -->
+    <div id="packageModal" class="modal-bg">
+      <div class="modal-card">
+        <h3 id="pkgModalTitle" class="modal-title">Select Package</h3>
+        <p id="pkgPanelMeta" style="margin:0 0 8px 0;font-size:0.82rem;color:var(--muted);"></p>
+        <div id="pkgListContainer"></div>
+        <button type="button" id="closePkgBtn" class="btn-secondary">Close</button>
+      </div>
+    </div>
+
+    <!-- Account Auth Modal -->
+    <div id="authModal" class="modal-bg">
+      <div class="modal-card auth-card-pro">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:4px;">
+          <button type="button" id="closeAuthTopX" class="auth-close-x" aria-label="Close">&times;</button>
+        </div>
+
+        <div class="auth-logo-halo">
+          <img id="authModalProfileImg" src="https://via.placeholder.com/120/19132b/f472b6?text=MPH" alt="Mazed Panel House" />
+        </div>
+
+        <h3 id="authModalTitle" class="modal-title" style="font-size:1.25rem;text-align:center;margin-bottom:2px;">Welcome Back</h3>
+        <p id="authModalSub" style="margin:0 0 12px 0;font-size:0.78rem;color:var(--muted);text-align:center;line-height:1.35;">
+          Sign in to Mazed Panel House
+        </p>
+
+        <div class="auth-tabs" role="tablist">
+          <button type="button" id="tabLoginModeBtn" class="auth-tab-btn active" role="tab" aria-selected="true">Sign In</button>
+          <button type="button" id="tabRegisterModeBtn" class="auth-tab-btn" role="tab" aria-selected="false">Register</button>
+        </div>
+
+        <div id="emailAuthBox" style="margin-top:4px;">
+          <div id="registerOnlyFields" class="hidden">
+            <input type="text" id="authNameInput" placeholder="Full Name" autocomplete="name" />
+            <input type="text" id="authUsernameInput" placeholder="Username (e.g. mazed_gamer)" autocomplete="username" />
+            <input type="tel" id="phoneInput" placeholder="Phone Number (01XXXXXXXXX)" autocomplete="tel" />
+          </div>
+
+          <label style="display:block;font-size:0.68rem;font-weight:700;letter-spacing:0.6px;color:var(--muted);margin-top:8px;text-transform:uppercase;">Email or Gmail</label>
+          <input type="email" id="authEmailInput" placeholder="yourname@gmail.com" autocomplete="email" required style="margin-top:4px;" />
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+            <label style="font-size:0.68rem;font-weight:700;letter-spacing:0.6px;color:var(--muted);text-transform:uppercase;">Password</label>
+            <button type="button" id="toggleForgotPassBtn" style="background:none;border:none;color:#fbbf24;font-size:0.74rem;font-weight:700;cursor:pointer;padding:0;">
+              Forgot?
+            </button>
+          </div>
+          <div class="input-group-pro" style="margin-top:4px;">
+            <input type="password" id="authPassInput" placeholder="••••••••••••" autocomplete="current-password" />
+            <button type="button" class="toggle-pw-btn" data-target-pw="authPassInput">Show</button>
+          </div>
+
+          <div id="registerConfirmWrap" class="hidden">
+            <div class="input-group-pro">
+              <input type="password" id="authRetypePassInput" placeholder="Retype Password" autocomplete="new-password" />
+              <button type="button" class="toggle-pw-btn" data-target-pw="authRetypePassInput">Show</button>
+            </div>
+            <div class="pw-strength-wrap">
+              <div class="pw-strength-bar"><div id="pwStrengthFill" class="pw-strength-fill"></div></div>
+              <span id="pwStrengthLabel">Password strength</span>
+            </div>
+          </div>
+
+          <div class="auth-meta-row">
+            <label class="auth-keep-chk">
+              <input type="checkbox" id="keepSignedInChk" checked />
+              <span>Keep me signed in</span>
+            </label>
+            <span class="auth-2fa-pill">&#10003; SHA-256 Active</span>
+          </div>
+
+          <div id="loginActionWrap">
+            <button type="button" id="emailLoginBtn" class="auth-submit-warm">Sign In &rarr;</button>
+            <div id="lockoutCountdownText" style="margin-top:6px;font-size:0.74rem;color:var(--warn);"></div>
+          </div>
+
+          <div id="registerActionWrap" class="hidden">
+            <button type="button" id="emailRegisterBtn" class="auth-submit-warm">Create Account &rarr;</button>
+          </div>
+        </div>
+
+        <div class="auth-divider">OR CONTINUE WITH</div>
+
+        <button type="button" id="googleSignInBtn" class="google-pro-btn">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span>Google</span>
+        </button>
+
+        <div id="forgotPassBox" style="display:none;margin-top:10px;padding:12px;border:1px solid var(--border);border-radius:12px;background:rgba(15,11,26,0.9);">
+          <div style="font-size:0.84rem;font-weight:800;margin-bottom:4px;color:var(--text);">Reset Forgotten Password</div>
+          <p style="margin:0 0 6px 0;font-size:0.74rem;color:var(--muted);">Verify your registered Gmail and phone number to set a new encrypted password.</p>
+          <input type="email" id="fpEmailInput" placeholder="Registered Gmail (example@gmail.com)" />
+          <input type="tel" id="fpPhoneInput" placeholder="Registered Phone number (01XXXXXXXXX)" />
+          <div class="input-group-pro">
+            <input type="password" id="fpNewPassInput" placeholder="New Password (min 6 chars)" />
+            <button type="button" class="toggle-pw-btn" data-target-pw="fpNewPassInput">Show</button>
+          </div>
+          <div class="input-group-pro">
+            <input type="password" id="fpConfirmPassInput" placeholder="Confirm New Password" />
+            <button type="button" class="toggle-pw-btn" data-target-pw="fpConfirmPassInput">Show</button>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <button type="button" id="fpSubmitBtn" class="btn-primary" style="margin:0;">Update Password</button>
+            <button type="button" id="fpCancelBtn" class="btn-secondary" style="margin:0;">Cancel</button>
+          </div>
+          <div id="fpFeedback" class="msg-err"></div>
+        </div>
+
+        <div id="authFeedback" class="msg-err"></div>
+
+        <div class="auth-e2e-note">
+          <span>&#128274; Salted SHA-256 Encrypted Session &amp; DevTools Guard</span>
+        </div>
+        <button type="button" id="closeAuthBtn" class="btn-secondary" style="margin-top:8px;">Close</button>
+      </div>
+    </div>
+
+    <!-- Send Money & Order Verification Modal -->
+    <div id="paymentModal" class="modal-bg">
+      <div class="modal-card">
+        <h3 class="modal-title">Send Money</h3>
+        <p id="paymentOrderSummary" style="margin:0 0 10px 0;font-size:0.84rem;color:#f9a8d4;font-weight:700;"></p>
+
+        <div id="activePaymentMethodsBox"></div>
+
+        <form id="paymentSubmitForm">
+          <label style="font-size:0.78rem;color:var(--muted);">Select Payment Method</label>
+          <select id="payMethodSelect" required></select>
+
+          <input type="text" id="payTrxInput" placeholder="8-character Transaction ID (TrxID)" required />
+
+          <div id="guildServerWrap" class="hidden">
+            <label style="font-size:0.78rem;color:var(--muted);display:block;margin-top:8px;">Your Server</label>
+            <select id="payGuildServerSelect">
+              <option value="">-- Tap to Select Your Server --</option>
+              <option value="Bangladesh">🇧🇩 Bangladesh</option>
+              <option value="Brasil">🇧🇷 Brasil</option>
+              <option value="Europe">🇪🇺 Europe</option>
+              <option value="India">🇮🇳 India</option>
+              <option value="Indonesia">🇮🇩 Indonesia</option>
+              <option value="Middle East">🇸🇦 Middle East</option>
+              <option value="North America">🇺🇸 North America</option>
+              <option value="Pakistan">🇵🇰 Pakistan</option>
+              <option value="Singapore">🇸🇬 Singapore</option>
+              <option value="South America - Spanish(SAC)">🌎 South America - Spanish(SAC)</option>
+              <option value="Thailand">🇹🇭 Thailand</option>
+              <option value="United States (US)">🇺🇸 United States (US)</option>
+              <option value="Vietname">🇻🇳 Vietname</option>
+            </select>
+          </div>
+
+          <input type="text" id="payGuildUidInput" class="hidden" placeholder="Guild UID (e.g. 3012345678)" />
+          <input type="number" id="payGuildBotQtyInput" class="hidden" min="1" placeholder="How many Bots / Packages? (e.g. 1)" />
+          <input type="text" id="payCustomerNameInput" placeholder="Your Name" required />
+          <input type="tel" id="payCustomerPhoneInput" placeholder="Your Full Phone Number (01XXXXXXXXX)" required />
+
+          <div id="guildProfilePhotoBox" class="hidden" style="margin-top:10px;background:var(--card-2);border:1px solid var(--border);border-radius:12px;padding:10px;">
+            <div style="font-size:0.8rem;font-weight:700;color:#f9a8d4;margin-bottom:6px;">Your Guild Profile (Sample &amp; Upload)</div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="text-align:center;flex-shrink:0;">
+                <img id="guildSampleBannerImg" src="data:image/jpeg;base64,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" alt="Sample Guild Banner" style="width:68px;height:122px;object-fit:cover;border-radius:8px;border:1px solid var(--pink);display:block;" />
+                <span style="font-size:0.65rem;color:var(--muted);display:block;margin-top:3px;">Sample Banner</span>
+              </div>
+              <div id="guildUploadedPreviewWrap" class="hidden" style="text-align:center;flex-shrink:0;">
+                <img id="guildUploadedPreviewImg" src="" alt="Your Guild Profile" style="width:68px;height:122px;object-fit:cover;border-radius:8px;border:1.5px solid var(--ok);display:block;" />
+                <span style="font-size:0.65rem;color:var(--ok);display:block;margin-top:3px;">Your Photo</span>
+              </div>
+              <div style="flex:1;min-width:0;">
+                <p style="margin:0 0 6px 0;font-size:0.74rem;color:var(--muted);line-height:1.35;">
+                  বাম পাশের ব্যানারের মতো আপনার গিল্ড প্রোফাইলের ছবি আপলোড/চেঞ্জ করুন। অর্ডার কনফার্ম করলে ছবিটি অ্যাডমিনের কাছে যাবে।
+                </p>
+                <label style="display:inline-block;background:var(--grad);color:#fff;padding:7px 11px;border-radius:8px;font-size:0.76rem;font-weight:700;cursor:pointer;">
+                  Upload / Change Guild Photo
+                  <input type="file" id="payGuildPhotoInput" accept="image/*" class="hidden" />
+                </label>
+                <div id="guildPhotoStatusText" style="font-size:0.7rem;color:var(--muted);margin-top:4px;">Default sample banner attached (tap to change)</div>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary">Confirm Order</button>
+        </form>
+
+        <div id="paymentMsg" class="msg-err"></div>
+        <div id="orderDispatchBox" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+          <div style="font-size:0.84rem;color:#f9a8d4;font-weight:700;margin-bottom:6px;">Order Message (Copy & Edit Locked):</div>
+          <div id="paymentSuccessBox" class="msg-ok" style="white-space:pre-line;background:var(--card-2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+            <a id="sendOrderWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="tg-join-btn" style="margin-top:0;background:#16a34a;">Send to WhatsApp</a>
+            <a id="sendOrderTgBtn" href="#" target="_blank" rel="noopener noreferrer" class="tg-join-btn" style="margin-top:0;background:#0284c7;">Send to Telegram</a>
+          </div>
+        </div>
+        <button type="button" id="closePaymentBtn" class="btn-secondary">Close</button>
+      </div>
+    </div>
+
+    <!-- Support Modal -->
+    <div id="supportModal" class="modal-bg">
+      <div class="modal-card" style="text-align:center;">
+        <h3 class="modal-title">Support</h3>
+        <p style="margin:0 0 10px 0;font-size:0.84rem;color:var(--muted);">
+          Choose a support channel below to contact us directly.
+        </p>
+        <div id="supportLinksContainer"></div>
+        <button type="button" id="closeSupportBtn" class="btn-secondary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getDatabase, ref, onValue, set, get } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDqzL-6MtvpthQJIDesIasukPrDxjyAcJw",
+      authDomain: "mazed-panel-house.firebaseapp.com",
+      databaseURL: "https://mazed-panel-house-default-rtdb.firebaseio.com",
+      projectId: "mazed-panel-house",
+      storageBucket: "mazed-panel-house.firebasestorage.app",
+      messagingSenderId: "330997308435",
+      appId: "1:330997308435:web:c5e78c62ddc5acf7a8b3e6",
+      measurementId: "G-8PKDHT118T"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const auth = getAuth(app);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+    const storeDbRef = ref(db, "mazed_store_live");
+    const usersDbRef = ref(db, "mazed_users_live");
+    const resetMarkerDbRef = ref(db, "mazed_auth_reset_v6");
+
+    const KEY_STORE = 'mph_store_v4';
+    const KEY_USERS = 'mph_users_v4';
+    const KEY_SESSION = 'mph_session_v4';
+    const KEY_DEVICE_LOCK = 'mph_device_owner_v6';
+    const KEY_ACCOUNT_RESET_V6 = 'mph_accounts_reset_v6_done';
+
+    function clearAllPreviousAccountsLocal() {
+      localStorage.removeItem(KEY_USERS);
+      localStorage.removeItem(KEY_SESSION);
+      localStorage.removeItem('mph_users_v3');
+      localStorage.removeItem('mph_users_v2');
+      localStorage.removeItem('mph_users_v1');
+      localStorage.removeItem('mph_session_v3');
+      localStorage.removeItem('mph_session_v2');
+      localStorage.removeItem('mph_session_v1');
+      localStorage.removeItem('mph_device_user_v4');
+      localStorage.removeItem(KEY_DEVICE_LOCK);
+    }
+
+    if (!localStorage.getItem(KEY_ACCOUNT_RESET_V6)) {
+      clearAllPreviousAccountsLocal();
+      localStorage.setItem(KEY_ACCOUNT_RESET_V6, '1');
+      get(resetMarkerDbRef).then((snap) => {
+        if (!snap.exists()) {
+          set(usersDbRef, {}).catch(() => {});
+          set(resetMarkerDbRef, { resetAt: new Date().toISOString(), version: 'v6' }).catch(() => {});
+        }
+      }).catch(() => {});
+    }
+
+    const DEFAULT_STORE = {
+      brandName: 'MAZED PANEL HOUSE',
+      brandSub: 'VERIFIED GAMING PANEL STORE',
+      logoUrl: 'https://via.placeholder.com/80x80/19132b/f472b6?text=MPH',
+      bgVideoUrl: '',
+      bgVideoMuted: true,
+      fallingEffectEnabled: true,
+      popup: {
+        enabled: false,
+        title: '',
+        message: '',
+        showChannels: false,
+        channels: []
+      },
+      topNotice: {
+        enabled: false,
+        text: ''
+      },
+      bottomNotice: {
+        enabled: false,
+        text: ''
+      },
+      storeControl: {
+        mode: 'auto',
+        forceClosed: false,
+        openTime: '09:00',
+        closeTime: '23:00',
+        closedMessage: 'Store is currently closed. Open from 09:00 to 23:00.'
+      },
+      banners: [],
+      panels: [],
+      resellers: [],
+      payments: {
+        bkash: { enabled: false, number: '', type: 'Send Money' },
+        nagad: { enabled: false, number: '', type: 'Send Money' },
+        rocket: { enabled: false, number: '', type: 'Send Money' },
+        upay: { enabled: false, number: '', type: 'Send Money' }
+      },
+      support: {
+        username: 'mazedvai12',
+        whatsappEnabled: false,
+        whatsappUrl: '',
+        telegramEnabled: false,
+        telegramUrl: ''
+      },
+      socials: {
+        youtubeEnabled: false,
+        youtubeUrl: '',
+        tiktokEnabled: false,
+        tiktokUrl: '',
+        discordEnabled: false,
+        discordUrl: '',
+        telegramFooterEnabled: false,
+        telegramFooterLabel: 'Join Our Telegram Channel',
+        telegramFooterUrl: ''
+      },
+      serialControl: {
+        enabled: true,
+        current: 0
+      }
+    };
+
+    let liveStoreCache = structuredClone(DEFAULT_STORE);
+    let activeCategory = 'ALL';
+    let currentTab = 'home';
+    let slideIdx = 0;
+    let slideTimer = null;
+    let selectedPanel = null;
+    let selectedPkgLabel = '';
+    let selectedPkgPrice = 0;
+    let startupPopupShown = false;
+
+    function normalizeStore(parsed) {
+      if (!parsed || typeof parsed !== 'object') return structuredClone(DEFAULT_STORE);
+      return {
+        ...structuredClone(DEFAULT_STORE),
+        ...parsed,
+        popup: {
+          ...DEFAULT_STORE.popup,
+          ...(parsed.popup || {}),
+          channels: Array.isArray((parsed.popup || {}).channels) ? parsed.popup.channels : []
+        },
+        topNotice: { ...DEFAULT_STORE.topNotice, ...(parsed.topNotice || {}) },
+        bottomNotice: { ...DEFAULT_STORE.bottomNotice, ...(parsed.bottomNotice || {}) },
+        storeControl: { ...DEFAULT_STORE.storeControl, ...(parsed.storeControl || {}) },
+        banners: Array.isArray(parsed.banners) ? parsed.banners : [],
+        panels: Array.isArray(parsed.panels) ? parsed.panels : [],
+        resellers: Array.isArray(parsed.resellers) ? parsed.resellers : [],
+        payments: {
+          bkash: { ...DEFAULT_STORE.payments.bkash, ...((parsed.payments || {}).bkash || {}) },
+          nagad: { ...DEFAULT_STORE.payments.nagad, ...((parsed.payments || {}).nagad || {}) },
+          rocket: { ...DEFAULT_STORE.payments.rocket, ...((parsed.payments || {}).rocket || {}) },
+          upay: { ...DEFAULT_STORE.payments.upay, ...((parsed.payments || {}).upay || {}) }
+        },
+        support: { ...DEFAULT_STORE.support, ...(parsed.support || {}) },
+        socials: { ...DEFAULT_STORE.socials, ...(parsed.socials || {}) },
+        serialControl: { ...DEFAULT_STORE.serialControl, ...(parsed.serialControl || {}) },
+      bgVideoUrl: typeof parsed.bgVideoUrl === 'string' ? parsed.bgVideoUrl : '',
+      bgVideoMuted: parsed.bgVideoMuted !== false,
+      fallingEffectEnabled: parsed.fallingEffectEnabled !== false
+      };
+    }
+
+    function getStore() {
+      return liveStoreCache;
+    }
+
+    function getUsers() {
+      try { return JSON.parse(localStorage.getItem(KEY_USERS) || '{}'); } catch (e) { return {}; }
+    }
+    function sanitizeUsersObject(rawObj) {
+      const clean = {};
+      if (!rawObj || typeof rawObj !== 'object') return clean;
+      for (const [k, val] of Object.entries(rawObj)) {
+        if (!val || typeof val !== 'object') continue;
+        const safeK = toDbSafeKey(k || val.email || val.id);
+        if (!safeK) continue;
+        clean[safeK] = {
+          ...val,
+          id: String(val.id || val.email || safeK).trim(),
+          email: String(val.email || '').trim().toLowerCase()
+        };
+      }
+      return clean;
+    }
+
+    function saveUsers(u) {
+      const safeUsers = sanitizeUsersObject(u);
+      localStorage.setItem(KEY_USERS, JSON.stringify(safeUsers));
+      set(usersDbRef, safeUsers).catch(() => {});
+    }
+
+    function getSession() {
+      try { return JSON.parse(localStorage.getItem(KEY_SESSION) || 'null'); } catch (e) { return null; }
+    }
+    function setSession(s) {
+      if (s) localStorage.setItem(KEY_SESSION, JSON.stringify(s));
+      else localStorage.removeItem(KEY_SESSION);
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      const homeEl = document.getElementById('homeSection');
+      const profEl = document.getElementById('profileSection');
+      const navHome = document.getElementById('navHomeBtn');
+      const navProf = document.getElementById('navProfileBtn');
+
+      if (tabName === 'profile') {
+        homeEl.classList.add('hidden');
+        profEl.classList.remove('hidden');
+        navHome.classList.remove('active');
+        navProf.classList.add('active');
+        renderProfileView();
+      } else {
+        profEl.classList.add('hidden');
+        homeEl.classList.remove('hidden');
+        navProf.classList.remove('active');
+        navHome.classList.add('active');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function isStoreOpen(store) {
+      const sc = store.storeControl || {};
+      if (sc.forceClosed === true || sc.mode === 'manual_off') return false;
+      if (sc.mode === 'manual_on') return true;
+      const now = new Date();
+      const curMin = now.getHours() * 60 + now.getMinutes();
+      const [oh, om] = (sc.openTime || '09:00').split(':').map(Number);
+      const [ch, cm] = (sc.closeTime || '23:00').split(':').map(Number);
+      const openMin = (oh || 9) * 60 + (om || 0);
+      const closeMin = (ch || 23) * 60 + (cm || 0);
+      if (openMin <= closeMin) return curMin >= openMin && curMin <= closeMin;
+      return curMin >= openMin || curMin <= closeMin;
+    }
+
+    function renderClosedScreen(store) {
+      document.getElementById('storeMainWrapper').classList.add('hidden');
+      const closedScreen = document.getElementById('storeClosedScreen');
+      closedScreen.classList.remove('hidden');
+      document.getElementById('closedScreenMsgText').textContent =
+        store.storeControl.closedMessage || 'Store is currently closed. Open from 09:00 to 23:00.';
+      document.getElementById('closedScreenScheduleText').textContent =
+        `Opening Time: ${store.storeControl.openTime || '09:00'} — Closing Time: ${store.storeControl.closeTime || '23:00'}`;
+    }
+
+    function renderOpenScreen() {
+      document.getElementById('storeClosedScreen').classList.add('hidden');
+      document.getElementById('storeMainWrapper').classList.remove('hidden');
+    }
+
+    function renderHeaderAndNotices(store) {
+      document.querySelector('.brand-title').textContent = store.brandName || 'MAZED PANEL HOUSE';
+      document.querySelector('.brand-sub').textContent = store.brandSub || 'VERIFIED GAMING PANEL STORE';
+      if (store.logoUrl) document.getElementById('headerLogo').src = store.logoUrl;
+
+      const topBox = document.getElementById('topNoticeWrap');
+      if (store.topNotice && store.topNotice.enabled && store.topNotice.text && store.topNotice.text.trim()) {
+        topBox.classList.remove('hidden');
+        document.getElementById('topNoticeText').textContent = store.topNotice.text;
+      } else {
+        topBox.classList.add('hidden');
+      }
+
+      const botBox = document.getElementById('bottomNoticeBox');
+      if (store.bottomNotice && store.bottomNotice.enabled && store.bottomNotice.text && store.bottomNotice.text.trim()) {
+        botBox.classList.remove('hidden');
+        document.getElementById('bottomNoticeText').textContent = store.bottomNotice.text;
+      } else {
+        botBox.classList.add('hidden');
+      }
+    }
+
+    function renderSlider(store) {
+      const box = document.getElementById('bannerSlider');
+      const list = Array.isArray(store.banners)
+        ? store.banners.filter((item) => item && ((item.title && item.title.trim()) || (item.subtitle && item.subtitle.trim()) || item.image || (item.linkUrl && item.linkUrl.trim())))
+        : [];
+
+      if (!list.length) {
+        box.classList.add('hidden');
+        if (slideTimer) clearInterval(slideTimer);
+        return;
+      }
+
+      box.classList.remove('hidden');
+      slideIdx = slideIdx % list.length;
+      const b = list[slideIdx] || {};
+      const titleEl = document.getElementById('sliderTitle');
+      const subEl = document.getElementById('sliderSub');
+
+      if (b.title && b.title.trim()) {
+        titleEl.textContent = b.title.trim();
+        titleEl.classList.remove('hidden');
+      } else {
+        titleEl.textContent = '';
+        titleEl.classList.add('hidden');
+      }
+
+      if (b.subtitle && b.subtitle.trim()) {
+        subEl.textContent = b.subtitle.trim();
+        subEl.classList.remove('hidden');
+      } else {
+        subEl.textContent = '';
+        subEl.classList.add('hidden');
+      }
+
+      const scrimEl = document.getElementById('sliderScrim');
+      if (scrimEl) {
+        if ((b.title && b.title.trim()) || (b.subtitle && b.subtitle.trim())) {
+          scrimEl.classList.remove('hidden');
+        } else {
+          scrimEl.classList.add('hidden');
+        }
+      }
+
+      box.style.backgroundImage = b.image
+        ? `url('${b.image.replace(/'/g, '%27')}')`
+        : 'linear-gradient(135deg, #1d1236, #311245)';
+
+      if (b.linkUrl && b.linkUrl.trim()) {
+        box.classList.remove('no-link');
+        box.onclick = (e) => {
+          if (e.target.closest('.slider-btn')) return;
+          window.open(b.linkUrl.trim(), '_blank', 'noopener,noreferrer');
+        };
+      } else {
+        box.classList.add('no-link');
+        box.onclick = null;
+      }
+
+      const nav = document.getElementById('sliderNav');
+      if (list.length > 1) nav.classList.remove('hidden');
+      else nav.classList.add('hidden');
+
+      if (slideTimer) clearInterval(slideTimer);
+      if (list.length > 1) {
+        slideTimer = setInterval(() => {
+          slideIdx = (slideIdx + 1) % list.length;
+          renderSlider(getStore());
+        }, 4200);
+      }
+    }
+
+    document.getElementById('prevSlideBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const list = (getStore().banners || []).filter((item) => item && ((item.title && item.title.trim()) || (item.subtitle && item.subtitle.trim()) || item.image || (item.linkUrl && item.linkUrl.trim())));
+      if (!list.length) return;
+      slideIdx = (slideIdx - 1 + list.length) % list.length;
+      renderSlider(getStore());
+    });
+    document.getElementById('nextSlideBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const list = (getStore().banners || []).filter((item) => item && ((item.title && item.title.trim()) || (item.subtitle && item.subtitle.trim()) || item.image || (item.linkUrl && item.linkUrl.trim())));
+      if (!list.length) return;
+      slideIdx = (slideIdx + 1) % list.length;
+      renderSlider(getStore());
+    });
+
+    document.querySelectorAll('.cat-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.cat-chip').forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeCategory = chip.getAttribute('data-cat');
+        renderPanels(getStore());
+      });
+    });
+
+    function getActivePackages(panel) {
+      const pkgs = panel.packages && typeof panel.packages === 'object' ? panel.packages : {};
+      return Object.entries(pkgs)
+        .filter(([, price]) => price !== '' && price !== null && price !== undefined && Number(price) > 0)
+        .map(([label, price]) => ({ label, price: Number(price) }));
+    }
+
+    function renderPanels(store) {
+      const grid = document.getElementById('panelsGrid');
+      const all = Array.isArray(store.panels) ? store.panels : [];
+      const filtered = (activeCategory === 'ALL'
+        ? [...all]
+        : all.filter((p) => String(p.category || '').toUpperCase() === activeCategory.toUpperCase())
+      ).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+      if (!filtered.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:28px;">No panels configured yet. Add panels from the Admin Dashboard to display them here.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map((panel) => {
+        const pkgs = getActivePackages(panel);
+        const minPrice = pkgs.length ? Math.min(...pkgs.map((x) => x.price)) : null;
+        const priceLabel = panel.maintenance
+          ? 'MAINTENANCE'
+          : (minPrice !== null ? `From ৳${minPrice}` : 'View Packages');
+        const imgSrc = panel.image || `https://via.placeholder.com/400x250/19132b/f472b6?text=${encodeURIComponent(panel.category || 'PANEL')}`;
+
+        return `
+          <article class="panel-card">
+            <div class="panel-thumb-wrap">
+              <img class="panel-thumb" src="${esc(imgSrc)}" alt="${esc(panel.name)}" />
+              <span class="cat-badge">${esc(panel.category || 'PANEL')}</span>
+              ${panel.maintenance ? '<span class="maint-badge">MAINTENANCE</span>' : ''}
+              ${panel.pinned ? '<span class="pin-badge">PINNED</span>' : ''}
+            </div>
+            <div class="panel-body">
+              <div class="panel-name">${esc(panel.name)}</div>
+              <div class="panel-feats">${esc(panel.features || '')}</div>
+              <div class="panel-price">${priceLabel}</div>
+              <button type="button" class="pkg-btn ${panel.maintenance ? 'maint' : ''}" data-panel-id="${esc(panel.id)}">
+                ${panel.maintenance ? 'Maintenance' : 'View Packages'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.pkg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const pid = btn.getAttribute('data-panel-id');
+          const p = (getStore().panels || []).find((item) => item.id === pid);
+          if (p) handlePanelClick(p);
+        });
+      });
+    }
+
+    function handlePanelClick(panel) {
+      const store = getStore();
+      if (!isStoreOpen(store)) {
+        renderClosedScreen(store);
+        return;
+      }
+      if (panel.maintenance) {
+        alert(panel.maintenanceMsg || 'This panel is currently under maintenance. Please wait for the next update.');
+        return;
+      }
+      openPackageModal(panel);
+    }
+
+    function openPackageModal(panel) {
+      selectedPanel = panel;
+      document.getElementById('pkgModalTitle').textContent = `${panel.name} — Packages`;
+      document.getElementById('pkgPanelMeta').textContent = `Category: ${panel.category || 'PANEL'} | ${panel.features || ''}`;
+      const pkgs = getActivePackages(panel);
+      const box = document.getElementById('pkgListContainer');
+
+      if (!pkgs.length) {
+        box.innerHTML = '<p style="font-size:0.84rem;color:var(--muted);">No package prices set for this panel.</p>';
+      } else {
+        box.innerHTML = pkgs.map((item) => `
+          <button type="button" class="pkg-option" data-pkg-label="${esc(item.label)}" data-pkg-price="${item.price}">
+            <span>${esc(item.label)}</span>
+            <span style="color:#f472b6;">৳${item.price} — Buy Now</span>
+          </button>
+        `).join('');
+
+        box.querySelectorAll('.pkg-option').forEach((optBtn) => {
+          optBtn.addEventListener('click', () => {
+            selectedPkgLabel = optBtn.getAttribute('data-pkg-label');
+            selectedPkgPrice = Number(optBtn.getAttribute('data-pkg-price') || 0);
+            document.getElementById('packageModal').style.display = 'none';
+            if (!getSession()) {
+              openAuthModal();
+            } else {
+              openPaymentModal();
+            }
+          });
+        });
+      }
+      document.getElementById('packageModal').style.display = 'flex';
+    }
+
+    document.getElementById('closePkgBtn').addEventListener('click', () => {
+      document.getElementById('packageModal').style.display = 'none';
+    });
+
+    function toDbSafeKey(rawKey) {
+      const cleaned = String(rawKey || '').trim().toLowerCase().replace(/[. \t\r\n#$\[\]]+/g, '_').replace(/\//g, '_');
+      return cleaned || ('u_' + Date.now());
+    }
+
+    function findUserEntryById(users, idOrEmail) {
+      const target = String(idOrEmail || '').trim().toLowerCase();
+      if (!target || !users || typeof users !== 'object') return null;
+      const safeKey = toDbSafeKey(target);
+      if (users[safeKey]) return { key: safeKey, user: users[safeKey] };
+      if (users[target]) return { key: target, user: users[target] };
+      for (const [k, u] of Object.entries(users)) {
+        if (!u || typeof u !== 'object') continue;
+        const uId = String(u.id || '').trim().toLowerCase();
+        const uEmail = String(u.email || '').trim().toLowerCase();
+        if (uId === target || uEmail === target) return { key: k, user: u };
+      }
+      return null;
+    }
+
+    function normalizePhoneKey(ph) {
+      return String(ph || '').replace(/\D/g, '');
+    }
+
+    function findExistingUserByEmailOrPhone(users, email, phone, fbUid) {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      const cleanPhone = normalizePhoneKey(phone);
+      const cleanFbUid = String(fbUid || '').trim();
+
+      if (cleanEmail) {
+        const direct = findUserEntryById(users, cleanEmail);
+        if (direct) {
+          return { matchedBy: 'gmail', key: direct.key, user: direct.user };
+        }
+      }
+
+      for (const [k, u] of Object.entries(users || {})) {
+        if (!u || typeof u !== 'object') continue;
+        const uEmail = String(u.email || u.id || '').trim().toLowerCase();
+        const uPhone = normalizePhoneKey(u.phone);
+        const uFbUid = String(u.facebookUid || '').trim();
+
+        if (cleanEmail && uEmail && uEmail === cleanEmail) {
+          return { matchedBy: 'gmail', key: k, user: u };
+        }
+        if (cleanFbUid && uFbUid && uFbUid === cleanFbUid) {
+          return { matchedBy: 'facebook', key: k, user: u };
+        }
+        if (cleanPhone && cleanPhone.length >= 6 && uPhone && uPhone === cleanPhone) {
+          return { matchedBy: 'phone', key: k, user: u };
+        }
+      }
+      return null;
+    }
+
+    async function fetchLatestUsersMap() {
+      try {
+        const snap = await get(usersDbRef);
+        if (snap.exists() && snap.val() && typeof snap.val() === 'object') {
+          const fresh = sanitizeUsersObject(snap.val());
+          localStorage.setItem(KEY_USERS, JSON.stringify(fresh));
+          return fresh;
+        }
+      } catch (e) {}
+      return getUsers();
+    }
+
+    // Salted SHA-256 Password Encryption (Web Crypto API)
+    function generateSaltHex(len = 16) {
+      const arr = new Uint8Array(len);
+      crypto.getRandomValues(arr);
+      return Array.from(arr).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function hashPasswordSha256(plainPassword, saltHex) {
+      const enc = new TextEncoder();
+      const data = enc.encode(`${saltHex}::${plainPassword}::MPH_SEC_V10`);
+      const digest = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function verifyUserPassword(userObj, inputPassword) {
+      if (!userObj) return false;
+      if (userObj.passwordHash && userObj.passwordSalt) {
+        const computed = await hashPasswordSha256(inputPassword, userObj.passwordSalt);
+        return computed === userObj.passwordHash;
+      }
+      if (userObj.password && userObj.password === inputPassword) {
+        return true;
+      }
+      return false;
+    }
+
+    // Brute-force login attempt limiter (5 failed attempts -> 60s lockout)
+    const KEY_LOGIN_GUARD = 'mph_login_guard_v10';
+    function getLoginGuard() {
+      try { return JSON.parse(localStorage.getItem(KEY_LOGIN_GUARD) || '{"fails":0,"lockUntil":0}'); }
+      catch (e) { return { fails: 0, lockUntil: 0 }; }
+    }
+    function setLoginGuard(obj) {
+      localStorage.setItem(KEY_LOGIN_GUARD, JSON.stringify(obj));
+    }
+    function checkLoginLockout() {
+      const g = getLoginGuard();
+      const now = Date.now();
+      if (g.lockUntil && g.lockUntil > now) {
+        const secs = Math.ceil((g.lockUntil - now) / 1000);
+        return `Too many failed attempts. Try again in ${secs}s.`;
+      }
+      return '';
+    }
+    function recordLoginFailure() {
+      const g = getLoginGuard();
+      const fails = (g.fails || 0) + 1;
+      if (fails >= 5) {
+        setLoginGuard({ fails: 0, lockUntil: Date.now() + 60000 });
+        return 'Too many failed login attempts. Locked for 60 seconds for security.';
+      }
+      setLoginGuard({ fails, lockUntil: 0 });
+      return `Invalid Gmail or password. (${5 - fails} attempts left)`;
+    }
+    function resetLoginGuard() {
+      setLoginGuard({ fails: 0, lockUntil: 0 });
+    }
+
+    function setAuthMode(mode) {
+      const isReg = mode === 'register';
+      const tabLogin = document.getElementById('tabLoginModeBtn');
+      const tabReg = document.getElementById('tabRegisterModeBtn');
+      const regFields = document.getElementById('registerOnlyFields');
+      const regConfirm = document.getElementById('registerConfirmWrap');
+      const loginAct = document.getElementById('loginActionWrap');
+      const regAct = document.getElementById('registerActionWrap');
+      const titleEl = document.getElementById('authModalTitle');
+      const subEl = document.getElementById('authModalSub');
+      const passInp = document.getElementById('authPassInput');
+
+      document.getElementById('authFeedback').textContent = '';
+      document.getElementById('forgotPassBox').style.display = 'none';
+
+      if (isReg) {
+        tabLogin.classList.remove('active');
+        tabLogin.setAttribute('aria-selected', 'false');
+        tabReg.classList.add('active');
+        tabReg.setAttribute('aria-selected', 'true');
+        regFields.classList.remove('hidden');
+        regConfirm.classList.remove('hidden');
+        loginAct.classList.add('hidden');
+        regAct.classList.remove('hidden');
+        titleEl.textContent = 'Create Secure Account';
+        subEl.textContent = 'Register with your Gmail. Your password is encrypted with SHA-256 before saving.';
+        passInp.setAttribute('autocomplete', 'new-password');
+        passInp.placeholder = 'Create Password (min 6 characters)';
+      } else {
+        tabReg.classList.remove('active');
+        tabReg.setAttribute('aria-selected', 'false');
+        tabLogin.classList.add('active');
+        tabLogin.setAttribute('aria-selected', 'true');
+        regFields.classList.add('hidden');
+        regConfirm.classList.add('hidden');
+        regAct.classList.add('hidden');
+        loginAct.classList.remove('hidden');
+        titleEl.textContent = 'Welcome Back';
+        subEl.textContent = 'Sign in securely with your Gmail account to place orders and manage your profile.';
+        passInp.setAttribute('autocomplete', 'current-password');
+        passInp.placeholder = 'Password';
+      }
+    }
+
+    document.getElementById('tabLoginModeBtn').addEventListener('click', () => setAuthMode('login'));
+    document.getElementById('tabRegisterModeBtn').addEventListener('click', () => setAuthMode('register'));
+
+    document.querySelectorAll('.toggle-pw-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-target-pw');
+        const inp = document.getElementById(targetId);
+        if (!inp) return;
+        const isHidden = inp.type === 'password';
+        inp.type = isHidden ? 'text' : 'password';
+        btn.textContent = isHidden ? 'Hide' : 'Show';
+      });
+    });
+
+    document.getElementById('authPassInput').addEventListener('input', (e) => {
+      const val = e.target.value || '';
+      const fill = document.getElementById('pwStrengthFill');
+      const lbl = document.getElementById('pwStrengthLabel');
+      if (!fill || !lbl) return;
+      let score = 0;
+      if (val.length >= 6) score++;
+      if (val.length >= 10) score++;
+      if (/[A-Z]/.test(val) && /[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+
+      if (!val.length) {
+        fill.style.width = '0%';
+        lbl.textContent = 'Password strength';
+        lbl.style.color = 'var(--muted)';
+      } else if (score <= 1) {
+        fill.style.width = '30%';
+        fill.style.background = '#f87171';
+        lbl.textContent = 'Weak';
+        lbl.style.color = '#f87171';
+      } else if (score === 2) {
+        fill.style.width = '65%';
+        fill.style.background = '#fbbf24';
+        lbl.textContent = 'Medium';
+        lbl.style.color = '#fbbf24';
+      } else {
+        fill.style.width = '100%';
+        fill.style.background = '#34d399';
+        lbl.textContent = 'Strong';
+        lbl.style.color = '#34d399';
+      }
+    });
+
+    function completeAuthSuccess(userId, userObj) {
+      const rawId = String(userObj && (userObj.email || userObj.id) || userId).trim().toLowerCase();
+      const dbKey = toDbSafeKey(rawId);
+      setSession({
+        id: dbKey,
+        email: rawId,
+        username: userObj.username || rawId.split('@')[0],
+        method: userObj.method || 'Gmail Account'
+      });
+      syncAuthUI();
+      document.getElementById('authModal').style.display = 'none';
+      document.getElementById('authFeedback').textContent = '';
+      if (currentTab === 'profile') renderProfileView();
+      if (selectedPanel && selectedPkgLabel) openPaymentModal();
+    }
+
+    function openAuthModal() {
+      setAuthMode('login');
+      document.getElementById('authFeedback').textContent = '';
+      document.getElementById('fpFeedback').textContent = '';
+      document.getElementById('forgotPassBox').style.display = 'none';
+      document.getElementById('authModal').style.display = 'flex';
+    }
+    document.getElementById('closeAuthBtn').addEventListener('click', () => {
+      document.getElementById('authModal').style.display = 'none';
+    });
+    document.getElementById('closeAuthTopX').addEventListener('click', () => {
+      document.getElementById('authModal').style.display = 'none';
+    });
+    document.getElementById('topAuthBtn').addEventListener('click', () => {
+      if (getSession()) switchTab('profile');
+      else openAuthModal();
+    });
+
+    async function processSocialUserLogin(fbUser, label) {
+      const rawEmail = (fbUser.email || '').trim().toLowerCase();
+      const rawAccountId = rawEmail || (label.toLowerCase() + '_' + fbUser.uid).toLowerCase();
+      const accountKey = toDbSafeKey(rawAccountId);
+      const users = await fetchLatestUsersMap();
+
+      const existing = findExistingUserByEmailOrPhone(users, rawEmail, '', '');
+      if (existing) {
+        const existingKey = existing.key;
+        const existingUser = existing.user;
+        if (rawEmail && !existingUser.email) existingUser.email = rawEmail;
+        if (fbUser.photoURL && (!existingUser.avatar || existingUser.avatar.includes('placeholder.com'))) {
+          existingUser.avatar = fbUser.photoURL;
+        }
+        users[existingKey] = existingUser;
+        saveUsers(users);
+        completeAuthSuccess(existingKey, existingUser);
+        return;
+      }
+
+      const baseUname = (fbUser.displayName || accountKey.split('@')[0] || 'user')
+        .toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 14) || 'user';
+      const newSocialUser = {
+        id: rawAccountId,
+        name: fbUser.displayName || label + ' User',
+        username: baseUname,
+        email: rawEmail || '',
+        phone: fbUser.phoneNumber || '',
+        password: '',
+        passwordHash: '',
+        passwordSalt: '',
+        createdAt: new Date().toLocaleString('en-GB', { hour12: true }),
+        method: label,
+        avatar: fbUser.photoURL || 'https://via.placeholder.com/120/19132b/f472b6?text=User'
+      };
+      users[accountKey] = newSocialUser;
+      saveUsers(users);
+      completeAuthSuccess(accountKey, newSocialUser);
+    }
+
+    async function handleSocialProviderLogin(provider, label) {
+      const fbEl = document.getElementById('authFeedback');
+      fbEl.textContent = '';
+      try {
+        const result = await signInWithPopup(auth, provider);
+        await processSocialUserLogin(result.user, label);
+      } catch (err) {
+        if (err && err.code === 'auth/account-exists-with-different-credential') {
+          fbEl.textContent = 'This Gmail account is already linked to another sign-in method. Please log in with your existing account or use Forgot Password.';
+          return;
+        }
+        if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+          try {
+            await signInWithRedirect(auth, provider);
+            return;
+          } catch (redirErr) {
+            fbEl.textContent = 'Sign-in Error: ' + (redirErr && redirErr.message ? redirErr.message : String(redirErr));
+          }
+        } else {
+          fbEl.textContent = 'Sign-in Error: ' + (err && err.message ? err.message : String(err));
+        }
+      }
+    }
+
+    getRedirectResult(auth).then(async (result) => {
+      if (!result || !result.user) return;
+      await processSocialUserLogin(result.user, 'Google');
+    }).catch(() => {});
+
+    document.getElementById('googleSignInBtn').addEventListener('click', () => {
+      handleSocialProviderLogin(googleProvider, 'Google');
+    });
+
+    document.getElementById('emailRegisterBtn').addEventListener('click', async () => {
+      const fbEl = document.getElementById('authFeedback');
+      fbEl.style.color = 'var(--danger)';
+      fbEl.textContent = '';
+      const fullName = document.getElementById('authNameInput').value.trim();
+      const uname = document.getElementById('authUsernameInput').value.trim();
+      const em = document.getElementById('authEmailInput').value.trim().toLowerCase();
+      const ph = document.getElementById('phoneInput').value.trim();
+      const pw = document.getElementById('authPassInput').value.trim();
+      const rpw = document.getElementById('authRetypePassInput').value.trim();
+
+      if (!fullName) {
+        fbEl.textContent = 'Please enter your full name.';
+        return;
+      }
+      if (!uname || uname.length < 3) {
+        fbEl.textContent = 'Please enter a username (at least 3 characters).';
+        return;
+      }
+      if (!em || !/^[^\s@]+@gmail\.com$/i.test(em)) {
+        fbEl.textContent = 'Please enter a valid @gmail.com address.';
+        return;
+      }
+      if (ph.length < 6) {
+        fbEl.textContent = 'Please enter a valid phone number.';
+        return;
+      }
+      if (pw.length < 6) {
+        fbEl.textContent = 'Password must be at least 6 characters long.';
+        return;
+      }
+      if (pw !== rpw) {
+        fbEl.textContent = 'Passwords do not match.';
+        return;
+      }
+
+      const users = await fetchLatestUsersMap();
+      const dupCheck = findExistingUserByEmailOrPhone(users, em, ph, '');
+      if (dupCheck && dupCheck.matchedBy === 'gmail') {
+        fbEl.textContent = 'This Gmail is already registered. Switch to Sign In or use Forgot Password.';
+        return;
+      }
+      if (dupCheck && dupCheck.matchedBy === 'phone') {
+        fbEl.textContent = 'This phone number is already linked to another account.';
+        return;
+      }
+
+      const salt = generateSaltHex(16);
+      const pwHash = await hashPasswordSha256(pw, salt);
+
+      const newUser = {
+        id: em,
+        email: em,
+        name: fullName,
+        username: uname,
+        phone: ph,
+        password: '',
+        passwordHash: pwHash,
+        passwordSalt: salt,
+        createdAt: new Date().toLocaleString('en-GB', { hour12: true }),
+        method: 'Gmail Account (SHA-256)',
+        avatar: 'https://via.placeholder.com/120/19132b/f472b6?text=User'
+      };
+      const safeEmKey = toDbSafeKey(em);
+      users[safeEmKey] = newUser;
+      saveUsers(users);
+      resetLoginGuard();
+      completeAuthSuccess(safeEmKey, newUser);
+    });
+
+    document.getElementById('emailLoginBtn').addEventListener('click', async () => {
+      const fbEl = document.getElementById('authFeedback');
+      fbEl.style.color = 'var(--danger)';
+      fbEl.textContent = '';
+
+      const lockMsg = checkLoginLockout();
+      if (lockMsg) {
+        fbEl.textContent = lockMsg;
+        return;
+      }
+
+      const em = document.getElementById('authEmailInput').value.trim().toLowerCase();
+      const pw = document.getElementById('authPassInput').value.trim();
+
+      if (!em || !em.includes('@')) {
+        fbEl.textContent = 'Please enter your registered Gmail address.';
+        return;
+      }
+      if (!pw) {
+        fbEl.textContent = 'Please enter your password.';
+        return;
+      }
+
+      const users = await fetchLatestUsersMap();
+      const found = findUserEntryById(users, em);
+
+      if (!found || !found.user) {
+        fbEl.textContent = recordLoginFailure();
+        return;
+      }
+
+      if (!found.user.passwordHash && !found.user.password) {
+        fbEl.textContent = 'This account uses Google Sign-In. Click "Continue with Google" or use Forgot Password to set a password.';
+        return;
+      }
+
+      const isValid = await verifyUserPassword(found.user, pw);
+      if (!isValid) {
+        fbEl.textContent = recordLoginFailure();
+        return;
+      }
+
+      // Auto-upgrade legacy plain-text password to salted SHA-256 hash on login
+      if (found.user.password && !found.user.passwordHash) {
+        const salt = generateSaltHex(16);
+        found.user.passwordHash = await hashPasswordSha256(pw, salt);
+        found.user.passwordSalt = salt;
+        found.user.password = '';
+        users[found.key] = found.user;
+        saveUsers(users);
+      }
+
+      resetLoginGuard();
+      completeAuthSuccess(found.key, found.user);
+    });
+
+    document.getElementById('toggleForgotPassBtn').addEventListener('click', () => {
+      const box = document.getElementById('forgotPassBox');
+      const isOpen = box.style.display === 'block';
+      box.style.display = isOpen ? 'none' : 'block';
+      document.getElementById('fpFeedback').textContent = '';
+      const currentEm = document.getElementById('authEmailInput').value.trim().toLowerCase();
+      if (currentEm && !document.getElementById('fpEmailInput').value) {
+        document.getElementById('fpEmailInput').value = currentEm;
+      }
+    });
+
+    document.getElementById('fpCancelBtn').addEventListener('click', () => {
+      document.getElementById('forgotPassBox').style.display = 'none';
+      document.getElementById('fpFeedback').textContent = '';
+    });
+
+    document.getElementById('fpSubmitBtn').addEventListener('click', async () => {
+      const fpFb = document.getElementById('fpFeedback');
+      fpFb.style.color = 'var(--danger)';
+      fpFb.textContent = '';
+      const em = document.getElementById('fpEmailInput').value.trim().toLowerCase();
+      const ph = document.getElementById('fpPhoneInput').value.trim();
+      const newPw = document.getElementById('fpNewPassInput').value.trim();
+      const confirmPw = document.getElementById('fpConfirmPassInput').value.trim();
+
+      if (!em || !em.includes('@')) {
+        fpFb.textContent = 'Please enter your registered Gmail address.';
+        return;
+      }
+      if (!ph || ph.length < 6) {
+        fpFb.textContent = 'Please enter your registered phone number for verification.';
+        return;
+      }
+      if (!newPw || newPw.length < 6) {
+        fpFb.textContent = 'Please enter a new password (at least 6 characters).';
+        return;
+      }
+      if (newPw !== confirmPw) {
+        fpFb.textContent = 'New passwords do not match.';
+        return;
+      }
+
+      const users = await fetchLatestUsersMap();
+      const found = findUserEntryById(users, em);
+      const target = found && found.user;
+      if (!target) {
+        fpFb.textContent = 'No account found with this Gmail.';
+        return;
+      }
+      if (target.phone && normalizePhoneKey(target.phone) !== normalizePhoneKey(ph)) {
+        fpFb.textContent = 'Phone number does not match this account.';
+        return;
+      }
+
+      const salt = generateSaltHex(16);
+      target.passwordHash = await hashPasswordSha256(newPw, salt);
+      target.passwordSalt = salt;
+      target.password = '';
+      target.passwordUpdatedAt = new Date().toLocaleString('en-GB', { hour12: true });
+      users[found.key] = target;
+      saveUsers(users);
+      resetLoginGuard();
+
+      fpFb.style.color = 'var(--ok)';
+      fpFb.textContent = 'Password encrypted & updated! You can now sign in with your new password.';
+      document.getElementById('authEmailInput').value = em;
+      document.getElementById('authPassInput').value = '';
+    });
+
+    function openPaymentModal() {
+      const store = getStore();
+      document.getElementById('paymentMsg').textContent = '';
+      document.getElementById('paymentSuccessBox').textContent = '';
+      document.getElementById('orderDispatchBox').classList.add('hidden');
+      document.getElementById('sendOrderWaBtn').setAttribute('href', '#');
+      document.getElementById('sendOrderTgBtn').setAttribute('href', '#');
+      const isGuildBotOrder = Boolean(
+        (selectedPanel && String(selectedPanel.category || '').toUpperCase() === 'GUILD BOT') ||
+        String(selectedPkgLabel || '').toLowerCase().includes('guild glory bot')
+      );
+      const guildUidInput = document.getElementById('payGuildUidInput');
+      const phoneInput = document.getElementById('payCustomerPhoneInput');
+      const botQtyInput = document.getElementById('payGuildBotQtyInput');
+      const serverWrap = document.getElementById('guildServerWrap');
+      const serverSel = document.getElementById('payGuildServerSelect');
+      const nameInput = document.getElementById('payCustomerNameInput');
+      const photoBox = document.getElementById('guildProfilePhotoBox');
+      const uploadedWrap = document.getElementById('guildUploadedPreviewWrap');
+      const uploadedImg = document.getElementById('guildUploadedPreviewImg');
+      const photoStatus = document.getElementById('guildPhotoStatusText');
+
+      window.__uploadedGuildPhotoDataUrl = '';
+      if (uploadedWrap) uploadedWrap.classList.add('hidden');
+      if (uploadedImg) uploadedImg.src = '';
+      if (photoStatus) photoStatus.textContent = 'Sample banner active — tap button to upload your Guild photo';
+
+      if (isGuildBotOrder) {
+        if (serverWrap) serverWrap.classList.remove('hidden');
+        if (serverSel) { serverSel.required = true; serverSel.value = ''; }
+        guildUidInput.classList.remove('hidden');
+        guildUidInput.required = true;
+        guildUidInput.value = '';
+        if (botQtyInput) {
+          botQtyInput.classList.remove('hidden');
+          botQtyInput.required = false;
+          botQtyInput.value = '1';
+        }
+        if (nameInput) {
+          nameInput.placeholder = 'Guild Name';
+          nameInput.value = '';
+        }
+        if (photoBox) photoBox.classList.remove('hidden');
+        phoneInput.classList.remove('hidden');
+        phoneInput.required = false;
+        phoneInput.value = '';
+        phoneInput.placeholder = 'Payment Sender Number (Optional / Auto)';
+      } else {
+        if (serverWrap) serverWrap.classList.add('hidden');
+        if (serverSel) { serverSel.required = false; serverSel.value = ''; }
+        guildUidInput.classList.add('hidden');
+        guildUidInput.required = false;
+        guildUidInput.value = '';
+        if (botQtyInput) {
+          botQtyInput.classList.add('hidden');
+          botQtyInput.required = false;
+          botQtyInput.value = '';
+        }
+        if (nameInput) {
+          nameInput.placeholder = 'Your Name';
+          nameInput.value = '';
+        }
+        if (photoBox) photoBox.classList.add('hidden');
+        phoneInput.classList.remove('hidden');
+        phoneInput.required = true;
+        phoneInput.placeholder = 'Your Full Phone Number (01XXXXXXXXX)';
+      }
+
+      document.getElementById('paymentOrderSummary').textContent =
+        `${selectedPanel ? selectedPanel.name : ''} (${selectedPkgLabel}) — Total ৳${selectedPkgPrice}`;
+
+      const pm = store.payments || {};
+      const enabledList = [];
+      if (pm.bkash && pm.bkash.enabled && pm.bkash.number) enabledList.push({ key: 'bKash', ...pm.bkash });
+      if (pm.nagad && pm.nagad.enabled && pm.nagad.number) enabledList.push({ key: 'Nagad', ...pm.nagad });
+      if (pm.rocket && pm.rocket.enabled && pm.rocket.number) enabledList.push({ key: 'Rocket', ...pm.rocket });
+      if (pm.upay && pm.upay.enabled && pm.upay.number) enabledList.push({ key: 'Upay', ...pm.upay });
+
+      const infoBox = document.getElementById('activePaymentMethodsBox');
+      const selectEl = document.getElementById('payMethodSelect');
+
+      if (!enabledList.length) {
+        infoBox.innerHTML = '<div class="msg-warn">No payment methods are active right now.</div>';
+        selectEl.innerHTML = '';
+      } else {
+        infoBox.innerHTML = enabledList.map((m) => `
+          <div style="background:var(--card-2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;margin-bottom:8px;font-size:0.82rem;">
+            <strong>${esc(m.key)}</strong> (${esc(m.type || 'Send Money')}): <span style="color:#34d399;font-weight:700;">${esc(m.number)}</span>
+          </div>
+        `).join('');
+        selectEl.innerHTML = enabledList.map((m) => `<option value="${esc(m.key)}">${esc(m.key)} (${esc(m.number)})</option>`).join('');
+      }
+
+      document.getElementById('paymentModal').style.display = 'flex';
+    }
+
+    document.getElementById('payGuildPhotoInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 480;
+          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          window.__uploadedGuildPhotoDataUrl = compressedDataUrl;
+          const prevWrap = document.getElementById('guildUploadedPreviewWrap');
+          const prevImg = document.getElementById('guildUploadedPreviewImg');
+          const statusEl = document.getElementById('guildPhotoStatusText');
+          if (prevImg) prevImg.src = compressedDataUrl;
+          if (prevWrap) prevWrap.classList.remove('hidden');
+          if (statusEl) {
+            statusEl.style.color = 'var(--ok)';
+            statusEl.textContent = 'Your Guild Profile photo selected! It will be sent to Admin on Confirm Order.';
+          }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('closePaymentBtn').addEventListener('click', () => {
+      document.getElementById('paymentModal').style.display = 'none';
+    });
+
+    document.getElementById('paymentSubmitForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const method = document.getElementById('payMethodSelect').value;
+      const trx = document.getElementById('payTrxInput').value.trim();
+      const custName = document.getElementById('payCustomerNameInput').value.trim();
+      const fullPhone = document.getElementById('payCustomerPhoneInput').value.trim();
+
+      if (!method) {
+        document.getElementById('paymentMsg').textContent = 'No payment method selected.';
+        return;
+      }
+      if (trx.length < 8) {
+        document.getElementById('paymentMsg').textContent = 'Please enter a valid 8-character Transaction ID.';
+        return;
+      }
+      const digitsOnly = fullPhone.replace(/\D/g, '');
+      const maskedPhone = digitsOnly.length >= 4 ? `XXXXXX${digitsOnly.slice(-4)}` : fullPhone;
+
+      const store = structuredClone(getStore());
+      let serialLine = '';
+      if (store.serialControl && store.serialControl.enabled) {
+        const nextSerial = Number(store.serialControl.current || 0) + 1;
+        store.serialControl.current = nextSerial;
+        serialLine = `Order Serial: #${nextSerial}
+`;
+        localStorage.setItem(KEY_STORE, JSON.stringify(store));
+        try {
+          await set(ref(db, "mazed_store_live/serialControl/current"), nextSerial);
+        } catch (err) {}
+      }
+
+      const isGuildBotOrder = Boolean(
+        (selectedPanel && String(selectedPanel.category || '').toUpperCase() === 'GUILD BOT') ||
+        String(selectedPkgLabel || '').toLowerCase().includes('guild glory bot')
+      );
+      const guildServer = (document.getElementById('payGuildServerSelect')?.value || '').trim();
+      const guildUid = document.getElementById('payGuildUidInput').value.trim();
+      const guildBotQtyEl = document.getElementById('payGuildBotQtyInput');
+      const guildBotQty = Math.max(1, Number((guildBotQtyEl && guildBotQtyEl.value) || 1));
+      const guildTotalPrice = Number(selectedPkgPrice || 0) * guildBotQty;
+      const customGuildPhoto = window.__uploadedGuildPhotoDataUrl || '';
+
+      if (isGuildBotOrder && !guildServer) {
+        document.getElementById('paymentMsg').textContent = 'Please select Your Server.';
+        return;
+      }
+      if (isGuildBotOrder && !guildUid) {
+        document.getElementById('paymentMsg').textContent = 'Please enter your Guild UID.';
+        return;
+      }
+
+      let guildOrderId = '';
+      if (isGuildBotOrder) {
+        guildOrderId = 'go_' + Date.now();
+        try {
+          await set(ref(db, 'mazed_guild_orders/' + guildOrderId), {
+            id: guildOrderId,
+            serial: serialLine.trim(),
+            panelName: selectedPanel ? selectedPanel.name : 'Guild Glory Bot',
+            packageLabel: selectedPkgLabel,
+            quantity: guildBotQty,
+            totalPrice: guildTotalPrice,
+            method,
+            trxId: trx,
+            server: guildServer,
+            guildUid,
+            guildName: custName,
+            senderPhone: fullPhone || '',
+            guildPhoto: customGuildPhoto || document.getElementById('guildSampleBannerImg')?.src || '',
+            hasCustomPhoto: Boolean(customGuildPhoto),
+            createdAt: new Date().toLocaleString('en-GB', { hour12: true })
+          });
+        } catch (err) {}
+      }
+
+      const senderPart = fullPhone ? ` | Sender: ${fullPhone}` : '';
+      const photoPart = customGuildPhoto ? 'Custom Guild Photo Attached (Check Admin Panel)' : 'Sample Banner Used';
+
+      const orderSummaryText = isGuildBotOrder
+        ? `${serialLine}Panel: ${selectedPanel ? selectedPanel.name : ''} (${selectedPkgLabel} x${guildBotQty} - ৳${guildTotalPrice})
+` +
+          `Method: ${method} | TrxID: ${trx}${senderPart}
+` +
+          `Your Server: ${guildServer}
+` +
+          `Guild UID: ${guildUid}
+` +
+          `Guild Name: ${custName}
+` +
+          `Guild Profile: ${photoPart} (ID: ${guildOrderId})`
+        : `${serialLine}Panel: ${selectedPanel ? selectedPanel.name : ''} (${selectedPkgLabel} - ৳${selectedPkgPrice})
+` +
+          `Method: ${method} | TrxID: ${trx}
+` +
+          `Name: ${custName} | Phone: ${maskedPhone}`;
+
+      const cleanUser = String((store.support && store.support.username) || 'mazedvai12').replace(/^@/, '').trim();
+      const waTarget = (store.support && store.support.whatsappUrl && store.support.whatsappUrl.trim())
+        ? store.support.whatsappUrl.trim()
+        : `https://wa.me/${cleanUser}`;
+      const tgTarget = (store.support && store.support.telegramUrl && store.support.telegramUrl.trim())
+        ? store.support.telegramUrl.trim()
+        : `https://t.me/${cleanUser}`;
+
+      const encodedMsg = encodeURIComponent(orderSummaryText);
+      const waSep = waTarget.includes('?') ? '&' : '?';
+      const finalWaUrl = `${waTarget}${waSep}text=${encodedMsg}`;
+      const finalTgUrl = `https://t.me/share/url?url=${encodeURIComponent(tgTarget)}&text=${encodedMsg}`;
+
+      document.getElementById('paymentMsg').textContent = '';
+      document.getElementById('paymentSuccessBox').textContent = orderSummaryText;
+      document.getElementById('sendOrderWaBtn').setAttribute('href', finalWaUrl);
+      document.getElementById('sendOrderTgBtn').setAttribute('href', finalTgUrl);
+      document.getElementById('orderDispatchBox').classList.remove('hidden');
+      document.getElementById('paymentSubmitForm').reset();
+    });
+
+    function renderSocialAndPopup(store) {
+      const pop = store.popup || {};
+      const dimBanner = document.getElementById('popupDimBannerImg');
+      const bannerSrc = (Array.isArray(store.banners) && store.banners[0] && store.banners[0].image) ? store.banners[0].image : (store.logoUrl || '');
+      if (dimBanner) dimBanner.src = bannerSrc;
+      document.getElementById('popupHeading').textContent = pop.title || 'Important Update!';
+      document.getElementById('popupBodyText').textContent = pop.message || '';
+      const chBox = document.getElementById('popupChannelsBox');
+      const chans = Array.isArray(pop.channels) ? pop.channels.filter((c) => c && c.url) : [];
+      if (pop.showChannels !== false && chans.length) {
+        chBox.innerHTML = chans.map((c) => `<a class="tg-join-btn" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.label || 'Telegram Channel')}</a>`).join('');
+      } else {
+        chBox.innerHTML = '';
+      }
+
+      const soc = store.socials || {};
+      const items = [];
+      if (soc.youtubeEnabled && soc.youtubeUrl) items.push(`<a class="social-link-btn" href="${esc(soc.youtubeUrl)}" target="_blank" rel="noopener noreferrer">YouTube</a>`);
+      if (soc.tiktokEnabled && soc.tiktokUrl) items.push(`<a class="social-link-btn" href="${esc(soc.tiktokUrl)}" target="_blank" rel="noopener noreferrer">TikTok</a>`);
+      if (soc.discordEnabled && soc.discordUrl) items.push(`<a class="social-link-btn" href="${esc(soc.discordUrl)}" target="_blank" rel="noopener noreferrer">Discord</a>`);
+
+      const socialGrid = document.getElementById('socialGrid');
+      const footerTg = document.getElementById('footerTgLinks');
+      socialGrid.innerHTML = items.join('');
+      footerTg.innerHTML = (soc.telegramFooterEnabled && soc.telegramFooterUrl)
+        ? `<a class="tg-join-btn" href="${esc(soc.telegramFooterUrl)}" target="_blank" rel="noopener noreferrer">${esc(soc.telegramFooterLabel || 'Join Our Telegram Channel')}</a>`
+        : '';
+
+      const sec = document.getElementById('socialSection');
+      if (items.length || footerTg.innerHTML) sec.classList.remove('hidden');
+      else sec.classList.add('hidden');
+    }
+
+    document.getElementById('closePopupBtn').addEventListener('click', () => {
+      document.getElementById('updatePopupModal').style.display = 'none';
+    });
+
+    function buildSupportUrl(platform, rawUrl, rawUsername) {
+      const cleanUser = String(rawUsername || 'mazedvai12').replace(/^@/, '').trim();
+      if (rawUrl && rawUrl.trim()) return rawUrl.trim();
+      if (platform === 'whatsapp') return `https://wa.me/${cleanUser}`;
+      return `https://t.me/${cleanUser}`;
+    }
+
+    document.getElementById('floatingSupportBtn').addEventListener('click', () => {
+      const sup = getStore().support || {};
+      const links = [];
+      if (sup.whatsappEnabled) {
+        const waHref = buildSupportUrl('whatsapp', sup.whatsappUrl, sup.username);
+        links.push(`<a class="tg-join-btn" style="background:#16a34a;" href="${esc(waHref)}" target="_blank" rel="noopener noreferrer">WhatsApp Support</a>`);
+      }
+      if (sup.telegramEnabled) {
+        const tgHref = buildSupportUrl('telegram', sup.telegramUrl, sup.username);
+        links.push(`<a class="tg-join-btn" href="${esc(tgHref)}" target="_blank" rel="noopener noreferrer">Telegram Support</a>`);
+      }
+      document.getElementById('supportLinksContainer').innerHTML = links.join('') || '<p style="color:var(--muted);font-size:0.84rem;">No support links configured.</p>';
+      document.getElementById('supportModal').style.display = 'flex';
+    });
+
+    document.getElementById('closeSupportBtn').addEventListener('click', () => {
+      document.getElementById('supportModal').style.display = 'none';
+    });
+
+    function renderProfileView() {
+      const sess = getSession();
+      const users = getUsers();
+      const found = sess ? findUserEntryById(users, sess.id || sess.email) : null;
+      const loggedOut = document.getElementById('profileLoggedOutView');
+      const loggedIn = document.getElementById('profileLoggedInView');
+      if (!found || !found.user) {
+        loggedOut.classList.remove('hidden');
+        loggedIn.classList.add('hidden');
+      } else {
+        const u = found.user;
+        const displayId = u.email || u.id || '';
+        loggedOut.classList.add('hidden');
+        loggedIn.classList.remove('hidden');
+        document.getElementById('profileDisplayUsername').textContent = u.username || displayId.split('@')[0];
+        document.getElementById('profileDisplayId').textContent = displayId;
+        document.getElementById('profileDisplayPhone').textContent = u.phone ? `Phone: ${u.phone}` : '';
+        document.getElementById('profileAvatarImg').src = u.avatar || 'https://via.placeholder.com/120/19132b/f472b6?text=User';
+      }
+    }
+
+    document.getElementById('navHomeBtn').addEventListener('click', () => switchTab('home'));
+    document.getElementById('navProfileBtn').addEventListener('click', () => switchTab('profile'));
+    document.getElementById('profileBackHomeBtn').addEventListener('click', () => switchTab('home'));
+    document.getElementById('profileOpenAuthBtn').addEventListener('click', () => openAuthModal());
+    document.getElementById('profilePicInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      const sess = getSession();
+      if (!file || !sess) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const users = getUsers();
+        const found = findUserEntryById(users, sess.id || sess.email);
+        if (found && found.user) {
+          found.user.avatar = reader.result;
+          users[found.key] = found.user;
+          saveUsers(users);
+          document.getElementById('profileAvatarImg').src = reader.result;
+          syncAuthUI();
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('profileLogoutBtn').addEventListener('click', () => {
+      setSession(null);
+      syncAuthUI();
+      renderProfileView();
+    });
+
+    function syncAuthUI() {
+      const sess = getSession();
+      const users = getUsers();
+      const found = sess ? findUserEntryById(users, sess.id || sess.email) : null;
+      const btn = document.getElementById('topAuthBtn');
+      const navAvatar = document.getElementById('navProfileAvatar');
+      const defaultAv = 'https://via.placeholder.com/64/19132b/f472b6?text=P';
+
+      if (found && found.user) {
+        btn.textContent = 'Profile';
+        if (navAvatar) navAvatar.src = found.user.avatar || defaultAv;
+      } else {
+        btn.textContent = 'Login / Sign Up';
+        if (navAvatar) navAvatar.src = defaultAv;
+      }
+    }
+
+
+    // Sync Mazed Panel House profile pic into preloader & login modal
+    function syncBrandProfileMedia(store) {
+      const pic = (store && store.logoUrl) ? store.logoUrl : 'https://via.placeholder.com/160x160/19132b/f472b6?text=MPH';
+      const bgImg = document.getElementById('mphPreloaderBgImg');
+      const avImg = document.getElementById('mphPreloaderAvatar');
+      const authImg = document.getElementById('authModalProfileImg');
+      if (bgImg) bgImg.src = pic;
+      if (avImg) avImg.src = pic;
+      if (authImg) authImg.src = pic;
+    }
+
+    let preloaderFinished10s = false;
+    let pendingPopupShowAfter10s = false;
+
+    function maybeShowPopupAfterPreloader() {
+      const st = getStore();
+      if (
+        pendingPopupShowAfter10s &&
+        preloaderFinished10s &&
+        !startupPopupShown &&
+        currentTab === 'home' &&
+        isStoreOpen(st) &&
+        st.popup &&
+        st.popup.enabled &&
+        (st.popup.title || st.popup.message || (st.popup.channels && st.popup.channels.length))
+      ) {
+        startupPopupShown = true;
+        document.getElementById('updatePopupModal').style.display = 'flex';
+      }
+    }
+
+    function dismissPreloader() {
+      const pre = document.getElementById('mphPreloader');
+      if (!pre || pre.classList.contains('hide-preloader')) return;
+      pre.classList.add('hide-preloader');
+      setTimeout(() => {
+        pre.style.display = 'none';
+        preloaderFinished10s = true;
+        maybeShowPopupAfterPreloader();
+      }, 420);
+    }
+
+    // Show ACCESS DENIED screen if someone tries to inspect source, shortcuts, or DevTools
+    function triggerSourceGuardLockdown() {
+      try {
+        document.title = 'ACCESS DENIED | Mazed Panel House';
+      } catch (e) {}
+      const pre = document.getElementById('mphPreloader');
+      if (pre) pre.style.display = 'none';
+      document.getElementById('updatePopupModal').style.display = 'none';
+      document.getElementById('storeMainWrapper')?.classList.add('hidden');
+      const closedScreen = document.getElementById('storeClosedScreen');
+      if (closedScreen) {
+        closedScreen.classList.remove('hidden');
+        const headEl = document.getElementById('closedScreenHeading');
+        const msgEl = document.getElementById('closedScreenMsgText');
+        const schEl = document.getElementById('closedScreenScheduleText');
+        if (headEl) headEl.textContent = 'ACCESS DENIED';
+        if (msgEl) msgEl.textContent = 'Source code, network inspection, or unauthorized access is blocked.';
+        if (schEl) schEl.textContent = 'Mazed Panel House — Protected Shield Active';
+      }
+    }
+
+    document.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      triggerSourceGuardLockdown();
+      return false;
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const k = String(e.key || '').toLowerCase();
+      if (
+        e.key === 'F12' ||
+        (e.ctrlKey && e.shiftKey && ['i', 'j', 'c', 'k'].includes(k)) ||
+        (e.ctrlKey && ['u', 's'].includes(k)) ||
+        (e.metaKey && e.altKey && ['i', 'j', 'c'].includes(k)) ||
+        (e.metaKey && ['u', 's'].includes(k))
+      ) {
+        e.preventDefault();
+        triggerSourceGuardLockdown();
+        return false;
+      }
+    });
+
+    // DevTools size-delta detection
+    setInterval(() => {
+      const widthDiff = window.outerWidth - window.innerWidth;
+      const heightDiff = window.outerHeight - window.innerHeight;
+      if (widthDiff > 160 || heightDiff > 160) {
+        triggerSourceGuardLockdown();
+      }
+    }, 900);
+
+    // Minimum 5-second loading screen before revealing popup & storefront
+    setTimeout(dismissPreloader, 5000);
+
+    // Muted background video control (always muted so no audio plays)
+    function syncBackgroundVideoAndEffects(store) {
+      const vid = document.getElementById('mphBgVideo');
+      const vUrl = (store && store.bgVideoUrl) ? String(store.bgVideoUrl).trim() : '';
+      if (vid) {
+        vid.muted = true;
+        vid.volume = 0;
+        if (vUrl) {
+          if (vid.getAttribute('src') !== vUrl) {
+            vid.setAttribute('src', vUrl);
+            vid.load();
+          }
+          vid.classList.remove('hidden');
+          vid.play().catch(() => {});
+        } else {
+          vid.pause();
+          vid.removeAttribute('src');
+          vid.classList.add('hidden');
+        }
+      }
+
+      const canvas = document.getElementById('mphFallingCanvas');
+      if (canvas) {
+        const enabled = !(store && store.fallingEffectEnabled === false);
+        canvas.classList.toggle('hidden', !enabled);
+      }
+    }
+
+    // Automatic falling petals/sparkles background effect (toggleable from store config)
+    (function initFallingEffect() {
+      const canvas = document.getElementById('mphFallingCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = canvas.width = window.innerWidth;
+      let h = canvas.height = window.innerHeight;
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+      const flakes = Array.from({ length: 24 }, (_, i) => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 2.2 + Math.random() * 3.2,
+        vy: 0.6 + Math.random() * 1.1,
+        vx: -0.35 + Math.random() * 0.7,
+        alpha: 0.25 + Math.random() * 0.45,
+        hue: i % 2 === 0 ? '236, 72, 153' : '167, 139, 250'
+      }));
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        if (!canvas.classList.contains('hidden')) {
+          for (const f of flakes) {
+            f.y += f.vy;
+            f.x += f.vx + Math.sin(f.y * 0.015) * 0.25;
+            if (f.y > h + 10) { f.y = -10; f.x = Math.random() * w; }
+            if (f.x < -10) f.x = w + 10;
+            if (f.x > w + 10) f.x = -10;
+            ctx.beginPath();
+            ctx.ellipse(f.x, f.y, f.r * 1.25, f.r * 0.75, f.y * 0.02, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${f.hue}, ${f.alpha})`;
+            ctx.fill();
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+      tick();
+    })();
+
+    function applyStoreState(rawStore) {
+      liveStoreCache = normalizeStore(rawStore);
+      syncBrandProfileMedia(liveStoreCache);
+      localStorage.setItem(KEY_STORE, JSON.stringify(liveStoreCache));
+      syncAuthUI();
+
+      if (!isStoreOpen(liveStoreCache)) {
+        document.getElementById('updatePopupModal').style.display = 'none';
+        renderClosedScreen(liveStoreCache);
+        return;
+      }
+
+      renderOpenScreen();
+      renderHeaderAndNotices(liveStoreCache);
+      renderSlider(liveStoreCache);
+      renderPanels(liveStoreCache);
+      renderSocialAndPopup(liveStoreCache);
+      if (currentTab === 'profile') renderProfileView();
+
+      syncBackgroundVideoAndEffects(liveStoreCache);
+      if (!startupPopupShown && currentTab === 'home' && liveStoreCache.popup && liveStoreCache.popup.enabled && (liveStoreCache.popup.title || liveStoreCache.popup.message || (liveStoreCache.popup.channels && liveStoreCache.popup.channels.length))) {
+        pendingPopupShowAfter10s = true;
+        maybeShowPopupAfterPreloader();
+      }
+    }
+
+    const lockedOrderBox = document.getElementById('paymentSuccessBox');
+    ['copy', 'cut', 'contextmenu', 'selectstart', 'dragstart'].forEach((evtName) => {
+      lockedOrderBox.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        return false;
+      });
+    });
+
+    try {
+      const cached = JSON.parse(localStorage.getItem(KEY_STORE) || 'null');
+      applyStoreState(cached || DEFAULT_STORE);
+    } catch (e) {
+      applyStoreState(DEFAULT_STORE);
+    }
+
+    onValue(usersDbRef, (snapshot) => {
+      const cloudUsers = snapshot.val();
+      if (cloudUsers && typeof cloudUsers === 'object') {
+        const safeCloud = sanitizeUsersObject(cloudUsers);
+        localStorage.setItem(KEY_USERS, JSON.stringify(safeCloud));
+        syncAuthUI();
+        if (currentTab === 'profile') renderProfileView();
+      } else if (!cloudUsers) {
+        localStorage.setItem(KEY_USERS, JSON.stringify({}));
+        syncAuthUI();
+        if (currentTab === 'profile') renderProfileView();
+      }
+    });
+
+    onValue(storeDbRef, (snapshot) => {
+      const val = snapshot.val();
+      applyStoreState(val || DEFAULT_STORE);
+    });
+  </script>
+</body>
+</html>
