@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAZED PANEL HOUSE</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #070510;
+      color: #ffffff;
+      min-height: 100vh;
+      padding-bottom: 84px;
+      overflow-x: hidden;
+    }
+
+    /* Animated background bubbles */
+    .bg-bubbles {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bubble {
+      position: absolute;
+      bottom: -140px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(168, 85, 247, 0.34), rgba(236, 72, 153, 0.1));
+      animation: rise linear infinite;
+    }
+
+    .bubble:nth-child(1) { width: 100px; height: 100px; left: 6%; animation-duration: 14s; animation-delay: 0s; }
+    .bubble:nth-child(2) { width: 65px; height: 65px; left: 24%; animation-duration: 11s; animation-delay: 2s; }
+    .bubble:nth-child(3) { width: 130px; height: 130px; left: 48%; animation-duration: 18s; animation-delay: 4s; }
+    .bubble:nth-child(4) { width: 75px; height: 75px; left: 72%; animation-duration: 13s; animation-delay: 1s; }
+    .bubble:nth-child(5) { width: 95px; height: 95px; left: 88%; animation-duration: 16s; animation-delay: 3s; }
+
+    @keyframes rise {
+      0% { transform: translateY(0) scale(1); opacity: 0; }
+      15% { opacity: 0.75; }
+      85% { opacity: 0.55; }
+      100% { transform: translateY(-118vh) scale(1.12); opacity: 0; }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Top Header - Admin button removed */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: rgba(16, 11, 33, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 25;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #7c3aed, #ec4899, #f59e0b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 13px;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.45);
+    }
+
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-info h1 {
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-info p {
+      font-size: 10px;
+      color: #e9d5ff;
+      letter-spacing: 0.3px;
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-login {
+      background: linear-gradient(90deg, #7c3aed, #ec4899);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(236, 72, 153, 0.35);
+    }
+
+    .user-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(124, 58, 237, 0.28);
+      border: 1px solid rgba(192, 132, 252, 0.5);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .announcement-bar {
+      background: linear-gradient(90deg, #4c1d95, #6d28d9, #9333ea);
+      padding: 8px 14px;
+      font-size: 11px;
+      font-weight: 800;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .hero-section {
+      padding: 14px;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, rgba(88, 28, 135, 0.48), rgba(190, 24, 93, 0.32), rgba(18, 13, 38, 0.94));
+      border: 1px solid rgba(192, 132, 252, 0.38);
+      border-radius: 18px;
+      padding: 20px 18px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-banner-wrap {
+      margin-bottom: 14px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(9, 7, 20, 0.6);
+    }
+
+    .hero-banner-wrap img {
+      width: 100%;
+      max-height: 210px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-card h2 {
+      font-size: 21px;
+      font-weight: 900;
+      margin-bottom: 6px;
+      line-height: 1.25;
+    }
+
+    .hero-card p {
+      font-size: 13px;
+      color: #e2e8f0;
+    }
+
+    .category-bar {
+      display: flex;
+      gap: 8px;
+      padding: 0 14px 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .category-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      background: rgba(23, 17, 45, 0.92);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .cat-pill.active {
+      background: linear-gradient(90deg, #7c3aed, #ec4899);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.45);
+    }
+
+    .storefront-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      padding: 0 14px;
+    }
+
+    @media (min-width: 680px) {
+      .storefront-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .product-card {
+      background: linear-gradient(180deg, rgba(24, 18, 48, 0.94), rgba(14, 10, 29, 0.96));
+      border: 1px solid rgba(168, 85, 247, 0.22);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-thumb {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 10px;
+      display: block;
+      background: rgba(9, 7, 20, 0.65);
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(124, 58, 237, 0.32);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      color: #f3e8ff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .status-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .status-badge.maint {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+
+    .product-card h3 {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .product-card .desc {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.45;
+      white-space: pre-line;
+    }
+
+    .product-card .price {
+      font-size: 17px;
+      font-weight: 900;
+      color: #fbbf24;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #7c3aed, #ec4899 55%, #f59e0b);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(124, 58, 237, 0.35);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .orders-view {
+      display: none;
+      padding: 14px;
+    }
+
+    .orders-card {
+      background: rgba(19, 14, 38, 0.94);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .orders-card h2 {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .order-item {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 12px 0;
+      font-size: 13px;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+
+    .order-item:first-of-type {
+      border-top: none;
+    }
+
+    /* Transparent Login/Order Modal showing background bubbles */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 7, 20, 0.32);
+      z-index: 40;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .glass-modal {
+      width: 100%;
+      max-width: 410px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: rgba(20, 14, 42, 0.38);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h3 {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 17px;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: #e2e8f0;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(9, 7, 20, 0.56);
+      color: #ffffff;
+      font-size: 13px;
+    }
+
+    .payment-box {
+      background: rgba(9, 7, 20, 0.52);
+      border: 1px solid rgba(192, 132, 252, 0.38);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .reveal-btn {
+      margin-top: 8px;
+      background: rgba(124, 58, 237, 0.42);
+      border: 1px solid rgba(192, 132, 252, 0.55);
+      color: #ffffff;
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .floating-support {
+      position: fixed;
+      right: 14px;
+      bottom: 74px;
+      background: linear-gradient(90deg, #7c3aed, #f59e0b);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 19px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+      z-index: 25;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 58px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(16, 11, 33, 0.96);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      z-index: 25;
+    }
+
+    .nav-item {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: #ffffff;
+      background: rgba(124, 58, 237, 0.28);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-bubbles" aria-hidden="true">
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header: Admin button removed -->
+    <header class="top-header">
+      <div class="brand-left">
+        <div class="brand-logo" id="headerBrandLogo">MPH</div>
+        <div class="brand-info">
+          <h1 id="headerBrandTitle">MAZED PANEL HOUSE</h1>
+          <p id="headerBrandSubtitle">100% VERIFIED GAMING SAFE PANEL</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn-login" id="loginOpenBtn">Login</button>
+        <div class="user-pill" id="userPill">
+          <span id="userDisplay">User</span>
+          <button type="button" id="logoutBtn" style="background:none;border:none;color:#fda4af;font-weight:800;cursor:pointer;">Exit</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="announcement-bar">
+      <span id="announcementText">&#10024; WELCOME TO MAZED PANEL HOUSE &bull; INSTANT DELIVERY</span>
+    </div>
+
+    <div id="storefrontView">
+      <section class="hero-section">
+        <div class="hero-card">
+          <div class="hero-banner-wrap" id="heroBannerWrap" style="display:none;">
+            <img id="heroBannerImg" alt="Store Banner" />
+          </div>
+          <h2 id="heroTitle">Welcome to MAZED PANEL HOUSE</h2>
+          <p id="heroSubtitle">Verified gaming panels, license keys &amp; setup guides</p>
+        </div>
+      </section>
+
+      <nav class="category-bar" id="categoryBar" aria-label="Categories"></nav>
+
+      <main class="storefront-grid" id="productList"></main>
+    </div>
+
+    <section class="orders-view" id="ordersView">
+      <div class="orders-card">
+        <h2>My Orders &amp; Keys</h2>
+        <div id="ordersContainer">
+          <p style="color:#94a3b8;font-size:13px;">No orders yet.</p>
+        </div>
+      </div>
+    </section>
+
+    <button type="button" class="floating-support" id="supportBtn">Support</button>
+
+    <footer class="bottom-nav">
+      <button type="button" class="nav-item active" id="navStorefront">Storefront</button>
+      <button type="button" class="nav-item" id="navOrders">Profile &amp; Orders</button>
+    </footer>
+  </div>
+
+  <!-- Transparent Login Modal -->
+  <div class="modal-backdrop" id="loginModal">
+    <div class="glass-modal">
+      <div class="modal-header">
+        <h3>User Login</h3>
+        <button type="button" class="close-btn" id="loginCloseBtn">&times;</button>
+      </div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginName">Username or Email</label>
+          <input type="text" id="loginName" required placeholder="Enter your name or email" />
+        </div>
+        <div class="form-group">
+          <label for="loginPass">Password</label>
+          <input type="password" id="loginPass" required placeholder="Enter password" />
+        </div>
+        <button type="submit" class="btn-primary">Login</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Order / Payment Modal -->
+  <div class="modal-backdrop" id="orderModal">
+    <div class="glass-modal">
+      <div class="modal-header">
+        <h3 id="orderTitle">Select Package</h3>
+        <button type="button" class="close-btn" id="orderCloseBtn">&times;</button>
+      </div>
+      <form id="orderForm">
+        <div class="form-group">
+          <label for="paymentMethod">Payment Method</label>
+          <select id="paymentMethod">
+            <option value="Nagad">Nagad</option>
+            <option value="Rocket">Rocket</option>
+          </select>
+        </div>
+
+        <div class="payment-box">
+          <div id="paymentNumberText">Send Money Number: Click "Click Here" to show</div>
+          <button type="button" class="reveal-btn" id="revealNumberBtn">Click Here</button>
+        </div>
+
+        <div class="form-group">
+          <label for="customerWalletNumber">Customer Nagad / Rocket Number</label>
+          <input type="tel" id="customerWalletNumber" required placeholder="Enter customer Nagad / Rocket number (01XXXXXXXXX)" />
+        </div>
+
+        <div class="form-group">
+          <label for="trxId">Customer Transaction ID (TrxID)</label>
+          <input type="text" id="trxId" required placeholder="Enter customer TrxID" />
+        </div>
+
+        <button type="submit" class="btn-primary">Confirm Order</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    const PRODUCTS_KEY = "mph_store_products_v1";
+    const SETTINGS_KEY = "mph_store_settings_v1";
+    const ORDERS_KEY = "mph_orders";
+    const FIREBASE_CFG_KEY = "mph_firebase_config_v1";
+
+    const DEFAULT_SETTINGS = {
+      brandName: "MAZED PANEL HOUSE",
+      brandSubtitle: "100% VERIFIED GAMING SAFE PANEL",
+      logoUrl: "",
+      bannerUrl: "",
+      nagad: "01XXXXXXXXX",
+      rocket: "01YYYYYYYYY",
+      announcement: "✨ WELCOME TO MAZED PANEL HOUSE • INSTANT DELIVERY",
+      heroTitle: "Welcome to MAZED PANEL HOUSE",
+      heroSubtitle: "Verified gaming panels, license keys & setup guides"
+    };
+
+    const DEFAULT_PRODUCTS = [
+      {
+        id: "prod-1",
+        name: "Guild Glory Bot",
+        category: "GUILD BOT",
+        price: "120",
+        desc: "Verified gaming panel & instant setup",
+        status: "ACTIVE",
+        imageUrl: ""
+      },
+      {
+        id: "prod-2",
+        name: "Zytron Pro",
+        category: "ROOT",
+        price: "350",
+        desc: "Internal version with ESP & aim features",
+        status: "ACTIVE",
+        imageUrl: ""
+      }
+    ];
+
+    let dbRef = null;
+
+    function initFirebaseIfConfigured() {
+      try {
+        const raw = localStorage.getItem(FIREBASE_CFG_KEY);
+        if (!raw) return;
+        const cfg = JSON.parse(raw);
+        if (!cfg || !cfg.apiKey || !cfg.databaseURL) return;
+        if (window.firebase && firebase.apps && firebase.apps.length === 0) {
+          firebase.initializeApp(cfg);
+        }
+        if (window.firebase && firebase.database) {
+          dbRef = firebase.database().ref("mazedPanelHouse");
+          dbRef.on("value", (snap) => {
+            const val = snap.val();
+            if (!val) return;
+            if (val.settings) {
+              localStorage.setItem(SETTINGS_KEY, JSON.stringify(val.settings));
+            }
+            if (Array.isArray(val.products)) {
+              localStorage.setItem(PRODUCTS_KEY, JSON.stringify(val.products));
+            }
+            if (Array.isArray(val.orders)) {
+              localStorage.setItem(ORDERS_KEY, JSON.stringify(val.orders));
+            }
+            renderStorefront();
+            renderOrders();
+          });
+        }
+      } catch (err) {
+        console.warn("Firebase fallback mode active:", err);
+      }
+    }
+
+    function syncToFirebase(key, value) {
+      if (!dbRef) return;
+      try {
+        dbRef.child(key).set(value);
+      } catch (err) {
+        console.warn("Firebase sync error:", err);
+      }
+    }
+
+    function normalizeTag(val, fallback) {
+      const cleaned = String(val || "").trim().replace(/\s+/g, " ");
+      return cleaned || fallback;
+    }
+
+    function getSettings() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
+        return { ...DEFAULT_SETTINGS, ...(saved || {}) };
+      } catch {
+        return { ...DEFAULT_SETTINGS };
+      }
+    }
+
+    function getProducts() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(PRODUCTS_KEY) || "null");
+        if (!Array.isArray(saved)) return [...DEFAULT_PRODUCTS];
+        return saved;
+      } catch {
+        return [...DEFAULT_PRODUCTS];
+      }
+    }
+
+    let activeCategory = "ALL";
+    let selectedProduct = null;
+
+    function applyStorefrontSettings() {
+      const s = getSettings();
+      document.getElementById("headerBrandTitle").textContent = s.brandName || DEFAULT_SETTINGS.brandName;
+      document.getElementById("headerBrandSubtitle").textContent = s.brandSubtitle || DEFAULT_SETTINGS.brandSubtitle;
+      document.getElementById("announcementText").textContent = s.announcement || DEFAULT_SETTINGS.announcement;
+      document.getElementById("heroTitle").textContent = s.heroTitle || DEFAULT_SETTINGS.heroTitle;
+      document.getElementById("heroSubtitle").textContent = s.heroSubtitle || DEFAULT_SETTINGS.heroSubtitle;
+
+      const logoEl = document.getElementById("headerBrandLogo");
+      if (s.logoUrl) {
+        logoEl.innerHTML = `<img src="${s.logoUrl.replace(/"/g, "&quot;")}" alt="Logo" />`;
+      } else {
+        logoEl.textContent = "MPH";
+      }
+
+      const bannerWrap = document.getElementById("heroBannerWrap");
+      const bannerImg = document.getElementById("heroBannerImg");
+      if (s.bannerUrl) {
+        bannerImg.src = s.bannerUrl;
+        bannerWrap.style.display = "block";
+      } else {
+        bannerWrap.style.display = "none";
+      }
+    }
+
+    function renderCategories(products) {
+      const bar = document.getElementById("categoryBar");
+      const baseCats = ["ALL", "ROOT", "NON ROOT", "iOS", "PC PANEL", "GUILD BOT"];
+      const dynamicCats = products.map((p) => normalizeTag(p.category, "GENERAL"));
+      const allCats = Array.from(new Set([...baseCats, ...dynamicCats]));
+
+      if (!allCats.includes(activeCategory)) {
+        activeCategory = "ALL";
+      }
+
+      bar.innerHTML = allCats
+        .map(
+          (cat) =>
+            `<button type="button" class="cat-pill ${activeCategory === cat ? "active" : ""}" data-cat="${cat.replace(/"/g, "&quot;")}">${cat}</button>`
+        )
+        .join("");
+
+      bar.querySelectorAll(".cat-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          activeCategory = pill.dataset.cat;
+          renderStorefront();
+        });
+      });
+    }
+
+    function renderStorefront() {
+      applyStorefrontSettings();
+      const allProducts = getProducts();
+      renderCategories(allProducts);
+
+      const listEl = document.getElementById("productList");
+      const filtered =
+        activeCategory === "ALL"
+          ? allProducts
+          : allProducts.filter(
+              (p) => normalizeTag(p.category, "GENERAL").toLowerCase() === activeCategory.toLowerCase()
+            );
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="product-card"><h3>No items in ${activeCategory}</h3><p class="desc">Add unlimited items with pictures from Admin Panel anytime.</p></div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((p) => {
+          const isMaint = String(p.status || "").toUpperCase() === "MAINTENANCE";
+          const priceDisplay = String(p.price || "").trim() ? `${String(p.price).trim()} BDT` : "Flexible Package";
+          const imgHtml = p.imageUrl
+            ? `<img class="card-thumb" src="${String(p.imageUrl).replace(/"/g, "&quot;")}" alt="${normalizeTag(p.name, "Panel").replace(/"/g, "&quot;")}" loading="lazy" />`
+            : "";
+
+          return `
+            <article class="product-card">
+              <div>
+                ${imgHtml}
+                <div class="card-top-row">
+                  <span class="badge">${normalizeTag(p.category, "GENERAL")}</span>
+                  <span class="status-badge ${isMaint ? "maint" : ""}">${isMaint ? "MAINTENANCE" : "VERIFIED"}</span>
+                </div>
+                <h3 style="margin-top:8px;">${normalizeTag(p.name, "Untitled Panel")}</h3>
+                <p class="desc" style="margin-top:4px;">${String(p.desc || "").trim() || "Verified gaming panel"}</p>
+              </div>
+              <div>
+                <div class="price" style="margin-bottom:8px;">${priceDisplay}</div>
+                <button type="button" class="btn-primary buy-btn" data-id="${p.id}" ${isMaint ? "disabled" : ""}>
+                  ${isMaint ? "Maintenance" : "Select Package"}
+                </button>
+              </div>
+            </article>`;
+        })
+        .join("");
+
+      listEl.querySelectorAll(".buy-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = allProducts.find((x) => x.id === btn.dataset.id);
+          if (!item) return;
+          selectedProduct = item;
+          document.getElementById("orderTitle").textContent = `${item.name} (${item.price} BDT)`;
+          document.getElementById("paymentNumberText").textContent = 'Send Money Number: Click "Click Here" to show';
+          orderModal.classList.add("open");
+        });
+      });
+    }
+
+    // Auth UI
+    const loginModal = document.getElementById("loginModal");
+    const orderModal = document.getElementById("orderModal");
+    const loginOpenBtn = document.getElementById("loginOpenBtn");
+    const loginCloseBtn = document.getElementById("loginCloseBtn");
+    const orderCloseBtn = document.getElementById("orderCloseBtn");
+    const loginForm = document.getElementById("loginForm");
+    const userPill = document.getElementById("userPill");
+    const userDisplay = document.getElementById("userDisplay");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    function renderAuthState() {
+      const savedUser = localStorage.getItem("mph_user");
+      if (savedUser) {
+        loginOpenBtn.style.display = "none";
+        userPill.style.display = "flex";
+        userDisplay.textContent = savedUser;
+      } else {
+        loginOpenBtn.style.display = "inline-block";
+        userPill.style.display = "none";
+      }
+    }
+
+    loginOpenBtn.addEventListener("click", () => loginModal.classList.add("open"));
+    loginCloseBtn.addEventListener("click", () => loginModal.classList.remove("open"));
+    orderCloseBtn.addEventListener("click", () => orderModal.classList.remove("open"));
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("loginName").value.trim();
+      if (!name) return;
+      localStorage.setItem("mph_user", name);
+      loginModal.classList.remove("open");
+      renderAuthState();
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      localStorage.removeItem("mph_user");
+      renderAuthState();
+    });
+
+    // Payment reveal
+    const paymentMethodSelect = document.getElementById("paymentMethod");
+    const paymentNumberText = document.getElementById("paymentNumberText");
+    const revealNumberBtn = document.getElementById("revealNumberBtn");
+
+    paymentMethodSelect.addEventListener("change", () => {
+      paymentNumberText.textContent = 'Send Money Number: Click "Click Here" to show';
+    });
+
+    revealNumberBtn.addEventListener("click", () => {
+      const settings = getSettings();
+      const method = paymentMethodSelect.value;
+      const num = method === "Nagad" ? settings.nagad : settings.rocket;
+      paymentNumberText.textContent = `${method} Send Money Number: ${num}`;
+    });
+
+    function renderOrders() {
+      const container = document.getElementById("ordersContainer");
+      const orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
+      if (!orders.length) {
+        container.innerHTML = '<p style="color:#94a3b8;font-size:13px;">No orders yet.</p>';
+        return;
+      }
+      container.innerHTML = orders
+        .map(
+          (o) => `
+          <div class="order-item">
+            <strong>${o.product}</strong> - ${o.price} BDT<br/>
+            <span>${o.method} | Customer Number: <code>${o.customerNumber || "N/A"}</code> | TrxID: <code>${o.trxId}</code> | Key: <code>${o.key}</code></span>
+          </div>`
+        )
+        .join("");
+    }
+
+    document.getElementById("orderForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!selectedProduct) return;
+      const method = paymentMethodSelect.value;
+      const customerNumber = document.getElementById("customerWalletNumber").value.trim();
+      const trxId = document.getElementById("trxId").value.trim();
+      if (!customerNumber || !trxId) return;
+
+      const generatedKey = "MPH-" + Math.random().toString(36).substring(2, 10).toUpperCase();
+      const orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
+      orders.unshift({
+        product: selectedProduct.name,
+        price: selectedProduct.price,
+        method,
+        customerNumber,
+        trxId,
+        key: generatedKey,
+        createdAt: new Date().toISOString()
+      });
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+      syncToFirebase("orders", orders);
+
+      document.getElementById("customerWalletNumber").value = "";
+      document.getElementById("trxId").value = "";
+      orderModal.classList.remove("open");
+      renderOrders();
+      alert("Order submitted! Key: " + generatedKey);
+    });
+
+    // Bottom nav
+    const navStorefront = document.getElementById("navStorefront");
+    const navOrders = document.getElementById("navOrders");
+    const storefrontView = document.getElementById("storefrontView");
+    const ordersView = document.getElementById("ordersView");
+
+    navStorefront.addEventListener("click", () => {
+      navStorefront.classList.add("active");
+      navOrders.classList.remove("active");
+      storefrontView.style.display = "block";
+      ordersView.style.display = "none";
+    });
+
+    navOrders.addEventListener("click", () => {
+      navOrders.classList.add("active");
+      navStorefront.classList.remove("active");
+      storefrontView.style.display = "none";
+      ordersView.style.display = "block";
+      renderOrders();
+    });
+
+    document.getElementById("supportBtn").addEventListener("click", () => {
+      alert("Contact Mazed Panel House Support for instant help.");
+    });
+
+    window.addEventListener("storage", () => {
+      renderStorefront();
+      renderOrders();
+    });
+
+    initFirebaseIfConfigured();
+    renderAuthState();
+    renderStorefront();
+    renderOrders();
+  </script>
+</body>
+</html>
