@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — MAZED PANEL HOUSE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0714;
+      --panel: #150f26;
+      --pink: #ec4899;
+      --purple: #8b5cf6;
+      --cyan: #22d3ee;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+      background: radial-gradient(circle at top right, rgba(139, 92, 246, 0.2), transparent 45%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 48px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .top-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .top-card h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .top-card p {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .btn-save {
+      border: none;
+      cursor: pointer;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #fff;
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.35);
+    }
+
+    .btn-ghost {
+      text-decoration: none;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .control-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .control-card h2 {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: #f9a8d4;
+    }
+
+    .control-card p {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .mode-option {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+    }
+
+    .mode-option.active {
+      border-color: var(--pink);
+      background: rgba(236, 72, 153, 0.14);
+    }
+
+    .mode-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .mode-desc {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0d081a;
+      color: #fff;
+      font-size: 0.9rem;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+      margin-top: 10px;
+    }
+
+    .status-toast {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: #67e8f9;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .status-toast.show {
+      display: block;
+    }
+
+    .panel-add-box {
+      background: rgba(9, 6, 17, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .btn-add-panel {
+      border: none;
+      cursor: pointer;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: #fff;
+      background: linear-gradient(90deg, #0284c7, #8b5cf6);
+    }
+
+    .panel-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .btn-del-panel {
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      background: rgba(244, 63, 94, 0.14);
+      color: #fda4af;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 580px) {
+      .mode-grid, .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-card">
+      <div>
+        <h1>MAZED PANEL HOUSE — Admin Panel</h1>
+        <p>আনলিমিটেড প্যানেল অ্যাড, পেমেন্ট নম্বর, প্রোফাইল পানি কালার এবং ৫ সেকেন্ড লোডিং কন্ট্রোল</p>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <a class="btn-ghost" href="index.html" target="_blank">Open Storefront ↗</a>
+        <button class="btn-save" onclick="saveAdminSettings()">Save Changes</button>
+      </div>
+    </div>
+
+    <div class="control-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+        <h2>০. আনলিমিটেড প্যানেল ম্যানেজার (Unlimited Panels)</h2>
+        <span id="panelCountBadge" style="font-size:0.8rem; font-weight:800; color:#22d3ee;">মোট প্যানেল: ২টি (সীমাহীন)</span>
+      </div>
+      <p>
+        আগে ৭টার পর আর প্যানেল যুক্ত করা যাচ্ছিল না—এখন কোনো সীমা ছাড়া যত খুশি তত প্যানেল যুক্ত ও ডিলিট করতে পারবেন।
+      </p>
+
+      <div class="panel-add-box">
+        <div class="two-col">
+          <div class="field">
+            <label for="newPanelTitle">প্যানেলের নাম</label>
+            <input id="newPanelTitle" type="text" placeholder="যেমন: VIP Mod Kernel + Kpm" />
+          </div>
+          <div class="field">
+            <label for="newPanelPrice">দাম</label>
+            <input id="newPanelPrice" type="text" placeholder="যেমন: ৳250" />
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label for="newPanelBadge">ব্যাজ / ক্যাটাগরি</label>
+            <input id="newPanelBadge" type="text" value="ROOT" />
+          </div>
+          <div class="field">
+            <label for="newPanelDesc">সংক্ষিপ্ত বিবরণ</label>
+            <input id="newPanelDesc" type="text" placeholder="Safe & fast instant key" />
+          </div>
+        </div>
+        <button type="button" class="btn-add-panel" onclick="addUnlimitedPanel()">+ প্যানেল যুক্ত করুন</button>
+      </div>
+
+      <div id="adminPanelsList"></div>
+    </div>
+
+    <div class="control-card">
+      <h2>১. পেমেন্ট নম্বর ও মেথড কন্ট্রোল (Nagad / Rocket)</h2>
+      <p>
+        অর্ডার পপআপে নম্বর শুরুতে হাইড থাকবে—কাস্টমার বক্সে চাপ দিলে নম্বর দেখা যাবে ও কপি হবে। নিচের সিলেক্ট ড্রপডাউনে শুধু Nagad / Rocket দেখাবে, কোনো নম্বর শো করবে না।
+      </p>
+      <div class="two-col">
+        <div class="field">
+          <label for="nagadNumInput">Nagad Number</label>
+          <input id="nagadNumInput" type="text" value="01723711057" />
+        </div>
+        <div class="field">
+          <label for="rocketNumInput">Rocket Number</label>
+          <input id="rocketNumInput" type="text" value="01723711057" />
+        </div>
+      </div>
+      <div class="switch-row">
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.86rem; font-weight:700; cursor:pointer;">
+          <input type="checkbox" id="chkNagad" checked /> Nagad সক্রিয়
+        </label>
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.86rem; font-weight:700; cursor:pointer;">
+          <input type="checkbox" id="chkRocket" checked /> Rocket সক্রিয়
+        </label>
+      </div>
+    </div>
+
+    <div class="control-card">
+      <h2>২. প্রোফাইল কার্ড কালার মোড (পানি কালার / Transparent)</h2>
+      <p>
+        User Profile কার্ডটি সম্পূর্ণ পানি কালার (Transparent) করলে শুধু লেখা দেখা যাবে এবং পেছনের বাবলগুলো স্পষ্ট দেখা যাবে।
+      </p>
+      <div class="mode-grid">
+        <button type="button" class="mode-option active" id="optPani" onclick="selectCardMode('pani')">
+          <div class="mode-title">💧 পানি কালার (Clear)</div>
+          <div class="mode-desc">সম্পূর্ণ স্বচ্ছ ব্যাকগ্রাউন্ড, বাবল স্পষ্ট</div>
+        </button>
+        <button type="button" class="mode-option" id="optGlass" onclick="selectCardMode('glass')">
+          <div class="mode-title">✨ হালকা গ্লাস</div>
+          <div class="mode-desc">সামান্য হালকা শেড ও ব্লার</div>
+        </button>
+        <button type="button" class="mode-option" id="optSolid" onclick="selectCardMode('solid')">
+          <div class="mode-title">🌑 ডার্ক কার্ড</div>
+          <div class="mode-desc">গাঢ় ব্যাকগ্রাউন্ড</div>
+        </button>
+      </div>
+    </div>
+
+    <div class="control-card">
+      <h2>৩. পপআপ ও ৫ সেকেন্ড লোডিং স্ক্রিন</h2>
+      <div class="switch-row">
+        <div>
+          <div style="font-weight:700; font-size:0.88rem;">লোডিং শেষে পপআপ ব্যানার দেখান</div>
+          <div style="font-size:0.76rem; color:var(--muted);">MAZED PANEL HOUSE লোগো স্পষ্ট থাকবে</div>
+        </div>
+        <input type="checkbox" id="togglePopupLoad" checked style="width:18px; height:18px; cursor:pointer;" />
+      </div>
+
+      <div class="switch-row">
+        <div>
+          <div style="font-weight:700; font-size:0.88rem;">লোডিং সময় (১% – ১০০%)</div>
+          <div style="font-size:0.76rem; color:var(--muted);">৫ সেকেন্ড (5000ms) সেট করা আছে</div>
+        </div>
+        <select id="splashSeconds" style="width:auto;">
+          <option value="5000" selected>5 Seconds (5000ms)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="status-toast" id="saveToast">
+      ✓ সব সেটিংস ও প্যানেল সেভ হয়েছে! index.html-এ সাথে সাথে আপডেট কার্যকর হবে।
+    </div>
+  </div>
+
+  <script>
+    const SETTINGS_KEY = 'mazedPanelStoreSettingsV1';
+    const PANELS_KEY = 'mazedPanelStorePanelsV1';
+    let selectedMode = 'pani';
+    let adminPanels = [
+      { id: 'p1', badge: 'ROOT', title: 'Angry Mod Kpm + Kernel (7 Days)', price: '৳180', desc: 'Fast & safe root setup with instant key.' },
+      { id: 'p2', badge: 'PINNED', title: 'DELTA MOD ROOT', price: '৳60', desc: 'Smooth performance & quick activation.' }
+    ];
+
+    function renderAdminPanelsList() {
+      const listEl = document.getElementById('adminPanelsList');
+      const countEl = document.getElementById('panelCountBadge');
+      if (countEl) {
+        countEl.textContent = 'মোট প্যানেল: ' + adminPanels.length + 'টি (আনলিমিটেড)';
+      }
+      if (!listEl) return;
+
+      if (!adminPanels.length) {
+        listEl.innerHTML = '<div style="font-size:0.82rem; color:#94a3b8;">এখনো কোনো প্যানেল নেই। উপরে ফর্ম থেকে প্যানেল যুক্ত করুন।</div>';
+        return;
+      }
+
+      listEl.innerHTML = adminPanels.map((p, idx) => `
+        <div class="panel-list-item">
+          <div>
+            <div style="font-weight:800; font-size:0.9rem;">#${idx + 1} • ${p.title} <span style="color:#38bdf8;">(${p.price})</span></div>
+            <div style="font-size:0.74rem; color:#94a3b8;">ব্যাজ: ${p.badge || 'PANEL'} • ${p.desc || ''}</div>
+          </div>
+          <button type="button" class="btn-del-panel" onclick="deleteUnlimitedPanel('${p.id}')">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    function addUnlimitedPanel() {
+      const titleInput = document.getElementById('newPanelTitle');
+      const priceInput = document.getElementById('newPanelPrice');
+      const badgeInput = document.getElementById('newPanelBadge');
+      const descInput = document.getElementById('newPanelDesc');
+
+      const title = titleInput.value.trim();
+      const price = priceInput.value.trim() || '৳100';
+      const badge = badgeInput.value.trim() || 'PANEL';
+      const desc = descInput.value.trim() || 'Verified gaming safe panel.';
+
+      if (!title) {
+        alert('আগে প্যানেলের নাম লিখুন।');
+        return;
+      }
+
+      adminPanels.push({
+        id: 'panel_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        badge,
+        title,
+        price,
+        desc
+      });
+
+      localStorage.setItem(PANELS_KEY, JSON.stringify(adminPanels));
+      renderAdminPanelsList();
+
+      titleInput.value = '';
+      priceInput.value = '';
+      descInput.value = '';
+    }
+
+    function deleteUnlimitedPanel(id) {
+      adminPanels = adminPanels.filter((item) => item.id !== id);
+      localStorage.setItem(PANELS_KEY, JSON.stringify(adminPanels));
+      renderAdminPanelsList();
+    }
+
+    function selectCardMode(mode) {
+      selectedMode = mode;
+      document.getElementById('optPani').classList.toggle('active', mode === 'pani');
+      document.getElementById('optGlass').classList.toggle('active', mode === 'glass');
+      document.getElementById('optSolid').classList.toggle('active', mode === 'solid');
+    }
+
+    function loadExistingSettings() {
+      try {
+        const savedPanels = JSON.parse(localStorage.getItem(PANELS_KEY) || 'null');
+        if (Array.isArray(savedPanels)) {
+          adminPanels = savedPanels;
+        }
+      } catch (e) {}
+      renderAdminPanelsList();
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+        if (saved.profileCardMode) selectCardMode(saved.profileCardMode);
+        if (saved.nagadNumber) document.getElementById('nagadNumInput').value = saved.nagadNumber;
+        if (saved.rocketNumber) document.getElementById('rocketNumInput').value = saved.rocketNumber;
+        if (Array.isArray(saved.paymentMethods)) {
+          document.getElementById('chkNagad').checked = saved.paymentMethods.includes('nagad');
+          document.getElementById('chkRocket').checked = saved.paymentMethods.includes('rocket');
+        }
+        if (typeof saved.showPopupOnLoad === 'boolean') {
+          document.getElementById('togglePopupLoad').checked = saved.showPopupOnLoad;
+        }
+        document.getElementById('splashSeconds').value = '5000';
+      } catch (e) {}
+    }
+
+    function saveAdminSettings() {
+      const methods = [];
+      if (document.getElementById('chkNagad').checked) methods.push('nagad');
+      if (document.getElementById('chkRocket').checked) methods.push('rocket');
+      if (!methods.length) methods.push('nagad');
+
+      localStorage.setItem(PANELS_KEY, JSON.stringify(adminPanels));
+
+      const payload = {
+        profileCardMode: selectedMode,
+        nagadNumber: document.getElementById('nagadNumInput').value.trim() || '01723711057',
+        rocketNumber: document.getElementById('rocketNumInput').value.trim() || '01723711057',
+        paymentMethods: methods,
+        showPopupOnLoad: document.getElementById('togglePopupLoad').checked,
+        splashDurationMs: 5000
+      };
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(payload));
+      const toast = document.getElementById('saveToast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    document.addEventListener('DOMContentLoaded', loadExistingSettings);
+  </script>
+</body>
+</html>
