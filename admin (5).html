@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel - MAZED PANEL HOUSE</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #090714;
+      color: #ffffff;
+      min-height: 100vh;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    .bg-bubbles {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bubble {
+      position: absolute;
+      bottom: -120px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(168, 85, 247, 0.25), rgba(236, 72, 153, 0.08));
+      animation: rise linear infinite;
+    }
+
+    .bubble:nth-child(1) { width: 85px; height: 85px; left: 12%; animation-duration: 15s; }
+    .bubble:nth-child(2) { width: 60px; height: 60px; left: 45%; animation-duration: 12s; animation-delay: 2s; }
+    .bubble:nth-child(3) { width: 110px; height: 110px; left: 78%; animation-duration: 17s; animation-delay: 4s; }
+
+    @keyframes rise {
+      0% { transform: translateY(0); opacity: 0; }
+      15% { opacity: 0.65; }
+      85% { opacity: 0.45; }
+      100% { transform: translateY(-115vh); opacity: 0; }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(18, 13, 36, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .topbar h1 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .topbar p {
+      font-size: 12px;
+      color: #d8b4fe;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #ffffff;
+      background: linear-gradient(90deg, #7c3aed, #ec4899);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.25);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+    }
+
+    /* Transparent auth box so animated bubbles remain visible */
+    .auth-box {
+      max-width: 380px;
+      margin: 48px auto;
+      background: rgba(20, 15, 42, 0.38);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 18px;
+      padding: 22px;
+    }
+
+    .auth-box h2 {
+      font-size: 18px;
+      margin-bottom: 12px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(9, 7, 20, 0.55);
+      color: #ffffff;
+      font-size: 13px;
+    }
+
+    .panel-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 720px) {
+      .panel-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .card {
+      background: rgba(19, 15, 36, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .card h3 {
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+
+    .key-output {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(9, 7, 20, 0.7);
+      border: 1px dashed rgba(192, 132, 252, 0.5);
+      font-family: monospace;
+      font-size: 13px;
+      word-break: break-all;
+    }
+
+    .list-item {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .list-item:first-of-type {
+      border-top: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-bubbles" aria-hidden="true">
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+  </div>
+
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <h1>MAZED PANEL HOUSE — ADMIN</h1>
+        <p>Key Generator, Reset &amp; Order Management</p>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <a href="index.html" class="btn btn-secondary" style="text-decoration:none;">Storefront</a>
+        <button type="button" class="btn btn-secondary" id="adminLogoutBtn" style="display:none;">Logout</button>
+      </div>
+    </div>
+
+    <div class="auth-box" id="adminAuthBox">
+      <h2>Admin Sign In</h2>
+      <form id="adminLoginForm">
+        <div class="form-group">
+          <label for="adminCode">Admin Access Code</label>
+          <input type="password" id="adminCode" required placeholder="Enter admin access code" />
+        </div>
+        <button type="submit" class="btn" style="width:100%;">Unlock Admin Panel</button>
+      </form>
+    </div>
+
+    <div id="adminDashboard" style="display:none;">
+      <div class="panel-grid">
+        <!-- License Key Generator -->
+        <div class="card">
+          <h3>License Key Generator</h3>
+          <form id="keyGenForm">
+            <div class="form-group">
+              <label for="panelSelect">Panel / Product</label>
+              <select id="panelSelect">
+                <option value="Zytron Pro">Zytron Pro</option>
+                <option value="Guild Glory Bot">Guild Glory Bot</option>
+                <option value="Karnel + KPm">Karnel + KPm</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="durationSelect">Duration</label>
+              <select id="durationSelect">
+                <option value="1D">1 Day</option>
+                <option value="7D">7 Days</option>
+                <option value="30D">30 Days</option>
+              </select>
+            </div>
+            <button type="submit" class="btn" style="width:100%;">Generate License Key</button>
+          </form>
+          <div class="key-output" id="generatedKeyBox">Generated key will appear here.</div>
+        </div>
+
+        <!-- Key Reset Tool -->
+        <div class="card">
+          <h3>Key Reset</h3>
+          <form id="keyResetForm">
+            <div class="form-group">
+              <label for="resetKeyInput">Existing License Key</label>
+              <input type="text" id="resetKeyInput" required placeholder="e.g. MPH-ZYTRON-XXXX" />
+            </div>
+            <button type="submit" class="btn" style="width:100%;">Reset HWID / Key</button>
+          </form>
+          <div class="key-output" id="resetStatusBox">No reset performed yet.</div>
+        </div>
+      </div>
+
+      <!-- Stored Keys -->
+      <div class="card" style="margin-top:16px;">
+        <h3>Generated Keys</h3>
+        <div id="keysList"></div>
+      </div>
+
+      <!-- Customer Orders -->
+      <div class="card" style="margin-top:16px;">
+        <h3>Recent Customer Orders</h3>
+        <div id="adminOrdersList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_SESSION_KEY = "mph_admin_unlocked";
+    const KEYS_STORAGE_KEY = "mph_admin_keys";
+    const ORDERS_STORAGE_KEY = "mph_orders";
+
+    const adminAuthBox = document.getElementById("adminAuthBox");
+    const adminDashboard = document.getElementById("adminDashboard");
+    const adminLogoutBtn = document.getElementById("adminLogoutBtn");
+
+    function setAdminUnlocked(unlocked) {
+      if (unlocked) {
+        sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
+        adminAuthBox.style.display = "none";
+        adminDashboard.style.display = "block";
+        adminLogoutBtn.style.display = "inline-block";
+        renderKeys();
+        renderAdminOrders();
+      } else {
+        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        adminAuthBox.style.display = "block";
+        adminDashboard.style.display = "none";
+        adminLogoutBtn.style.display = "none";
+      }
+    }
+
+    document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const code = document.getElementById("adminCode").value.trim();
+      if (!code) return;
+      setAdminUnlocked(true);
+      document.getElementById("adminCode").value = "";
+    });
+
+    adminLogoutBtn.addEventListener("click", () => setAdminUnlocked(false));
+
+    function getKeys() {
+      return JSON.parse(localStorage.getItem(KEYS_STORAGE_KEY) || "[]");
+    }
+
+    function saveKeys(keys) {
+      localStorage.setItem(KEYS_STORAGE_KEY, JSON.stringify(keys));
+    }
+
+    function renderKeys() {
+      const listEl = document.getElementById("keysList");
+      const keys = getKeys();
+      if (!keys.length) {
+        listEl.innerHTML = '<p style="color:#94a3b8;font-size:13px;">No keys generated yet.</p>';
+        return;
+      }
+      listEl.innerHTML = keys
+        .map(
+          (item, idx) => `
+          <div class="list-item">
+            <div>
+              <strong><code>${item.key}</code></strong><br/>
+              <span style="color:#94a3b8;font-size:12px;">${item.panel} (${item.duration}) &bull; Resets: ${item.resets}</span>
+            </div>
+            <button type="button" class="btn btn-danger" onclick="deleteKey(${idx})">Delete</button>
+          </div>`
+        )
+        .join("");
+    }
+
+    window.deleteKey = function (index) {
+      const keys = getKeys();
+      keys.splice(index, 1);
+      saveKeys(keys);
+      renderKeys();
+    };
+
+    document.getElementById("keyGenForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const panel = document.getElementById("panelSelect").value;
+      const duration = document.getElementById("durationSelect").value;
+      const randomPart = Math.random().toString(36).substring(2, 10).toUpperCase();
+      const newKey = `MPH-${duration}-${randomPart}`;
+
+      const keys = getKeys();
+      keys.unshift({ key: newKey, panel, duration, resets: 0 });
+      saveKeys(keys);
+
+      document.getElementById("generatedKeyBox").textContent = newKey;
+      renderKeys();
+    });
+
+    document.getElementById("keyResetForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const targetKey = document.getElementById("resetKeyInput").value.trim();
+      if (!targetKey) return;
+
+      const keys = getKeys();
+      const found = keys.find((k) => k.key.toLowerCase() === targetKey.toLowerCase());
+      if (found) {
+        found.resets += 1;
+        saveKeys(keys);
+        document.getElementById("resetStatusBox").textContent = `Reset successful for ${found.key} (Total resets: ${found.resets})`;
+      } else {
+        keys.unshift({ key: targetKey, panel: "Manual Reset", duration: "N/A", resets: 1 });
+        saveKeys(keys);
+        document.getElementById("resetStatusBox").textContent = `Key logged & reset count set to 1 for ${targetKey}`;
+      }
+      document.getElementById("resetKeyInput").value = "";
+      renderKeys();
+    });
+
+    function renderAdminOrders() {
+      const container = document.getElementById("adminOrdersList");
+      const orders = JSON.parse(localStorage.getItem(ORDERS_STORAGE_KEY) || "[]");
+      if (!orders.length) {
+        container.innerHTML = '<p style="color:#94a3b8;font-size:13px;">No orders found.</p>';
+        return;
+      }
+      container.innerHTML = orders
+        .map(
+          (o) => `
+          <div class="list-item">
+            <div>
+              <strong>${o.product}</strong> — ${o.price} BDT<br/>
+              <span style="color:#94a3b8;font-size:12px;">${o.method} | TrxID: ${o.trxId} | Key: <code>${o.key}</code></span>
+            </div>
+          </div>`
+        )
+        .join("");
+    }
+
+    if (sessionStorage.getItem(ADMIN_SESSION_KEY) === "1") {
+      setAdminUnlocked(true);
+    }
+  </script>
+</body>
+</html>

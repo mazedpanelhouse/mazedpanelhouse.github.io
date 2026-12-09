@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAZED PANEL HOUSE</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #090714;
+      color: #ffffff;
+      min-height: 100vh;
+      padding-bottom: 76px;
+      overflow-x: hidden;
+    }
+
+    /* Animated background bubbles */
+    .bg-bubbles {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bubble {
+      position: absolute;
+      bottom: -120px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(168, 85, 247, 0.28), rgba(236, 72, 153, 0.08));
+      animation: rise linear infinite;
+    }
+
+    .bubble:nth-child(1) { width: 90px; height: 90px; left: 8%; animation-duration: 14s; animation-delay: 0s; }
+    .bubble:nth-child(2) { width: 55px; height: 55px; left: 26%; animation-duration: 11s; animation-delay: 2s; }
+    .bubble:nth-child(3) { width: 120px; height: 120px; left: 52%; animation-duration: 18s; animation-delay: 4s; }
+    .bubble:nth-child(4) { width: 65px; height: 65px; left: 74%; animation-duration: 12s; animation-delay: 1s; }
+    .bubble:nth-child(5) { width: 80px; height: 80px; left: 88%; animation-duration: 16s; animation-delay: 3s; }
+
+    @keyframes rise {
+      0% { transform: translateY(0) scale(1); opacity: 0; }
+      15% { opacity: 0.7; }
+      85% { opacity: 0.5; }
+      100% { transform: translateY(-115vh) scale(1.1); opacity: 0; }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Top Header - Admin button completely removed */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: rgba(16, 12, 32, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .brand-info h1 {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-info p {
+      font-size: 10px;
+      color: #d8b4fe;
+      letter-spacing: 0.3px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-login {
+      background: linear-gradient(90deg, #6366f1, #ec4899);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .user-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(124, 58, 237, 0.25);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .announcement-bar {
+      background: linear-gradient(90deg, #4c1d95, #6d28d9);
+      padding: 7px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .hero-section {
+      padding: 14px;
+    }
+
+    .hero-card {
+      background: radial-gradient(circle at top right, rgba(236, 72, 153, 0.28), rgba(24, 16, 54, 0.92));
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 16px;
+      padding: 20px 16px;
+    }
+
+    .hero-card h2 {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .hero-card p {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .category-bar {
+      display: flex;
+      gap: 8px;
+      padding: 0 14px 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .category-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      background: rgba(23, 18, 43, 0.9);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .cat-pill.active {
+      background: linear-gradient(90deg, #7c3aed, #ec4899);
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    .storefront-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 0 14px;
+    }
+
+    .product-card {
+      background: rgba(19, 15, 36, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .badge {
+      align-self: flex-start;
+      background: #3b0764;
+      color: #e9d5ff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .product-card h3 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .product-card .desc {
+      font-size: 13px;
+      color: #94a3b8;
+    }
+
+    .product-card .price {
+      font-size: 16px;
+      font-weight: 800;
+      color: #f59e0b;
+    }
+
+    .btn-primary {
+      margin-top: 6px;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #7c3aed, #f59e0b);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .orders-view {
+      display: none;
+      padding: 14px;
+    }
+
+    .orders-card {
+      background: rgba(19, 15, 36, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .orders-card h2 {
+      font-size: 17px;
+      margin-bottom: 10px;
+    }
+
+    .order-item {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 10px 0;
+      font-size: 13px;
+      color: #e2e8f0;
+    }
+
+    .order-item:first-of-type {
+      border-top: none;
+    }
+
+    /* Transparent Login Modal showing background bubbles */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 7, 20, 0.35);
+      z-index: 40;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .glass-modal {
+      width: 100%;
+      max-width: 390px;
+      background: rgba(20, 15, 42, 0.38);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h3 {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: #e2e8f0;
+      margin-bottom: 5px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(9, 7, 20, 0.55);
+      color: #ffffff;
+      font-size: 13px;
+    }
+
+    .payment-box {
+      background: rgba(9, 7, 20, 0.52);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+
+    .reveal-btn {
+      margin-top: 6px;
+      background: rgba(124, 58, 237, 0.35);
+      border: 1px solid rgba(192, 132, 252, 0.5);
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .floating-support {
+      position: fixed;
+      right: 14px;
+      bottom: 74px;
+      background: linear-gradient(90deg, #7c3aed, #f59e0b);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      z-index: 25;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 56px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(18, 13, 36, 0.95);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      z-index: 20;
+    }
+
+    .nav-item {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: #ffffff;
+      background: rgba(124, 58, 237, 0.25);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-bubbles" aria-hidden="true">
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header: Admin button removed -->
+    <header class="top-header">
+      <div class="brand-left">
+        <div class="brand-logo">MPH</div>
+        <div class="brand-info">
+          <h1>MAZED PANEL HOUSE</h1>
+          <p>100% VERIFIED GAMING SAFE PANEL</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn-login" id="loginOpenBtn">Login</button>
+        <div class="user-pill" id="userPill">
+          <span id="userDisplay">User</span>
+          <button type="button" id="logoutBtn" style="background:none;border:none;color:#fda4af;font-weight:700;cursor:pointer;">Exit</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="announcement-bar">
+      <span>&#10024; WELCOME TO MAZED PANEL HOUSE &bull; INSTANT DELIVERY</span>
+    </div>
+
+    <div id="storefrontView">
+      <section class="hero-section">
+        <div class="hero-card">
+          <h2>Welcome to MAZED PANEL HOUSE</h2>
+          <p>Verified gaming panels, license keys &amp; setup guides</p>
+        </div>
+      </section>
+
+      <nav class="category-bar" aria-label="Categories">
+        <button type="button" class="cat-pill active" data-cat="ALL">ALL</button>
+        <button type="button" class="cat-pill" data-cat="ROOT">ROOT</button>
+        <button type="button" class="cat-pill" data-cat="NON ROOT">NON ROOT</button>
+        <button type="button" class="cat-pill" data-cat="iOS">iOS</button>
+        <button type="button" class="cat-pill" data-cat="PC PANEL">PC PANEL</button>
+        <button type="button" class="cat-pill" data-cat="GUILD BOT">GUILD BOT</button>
+      </nav>
+
+      <main class="storefront-grid" id="productList">
+        <article class="product-card" data-category="GUILD BOT">
+          <span class="badge">GUILD BOT</span>
+          <h3>Guild Glory Bot</h3>
+          <p class="desc">Verified gaming panel</p>
+          <div class="price">120 BDT</div>
+          <button type="button" class="btn-primary buy-btn" data-product="Guild Glory Bot" data-price="120">Select Package</button>
+        </article>
+
+        <article class="product-card" data-category="ROOT">
+          <span class="badge">ROOT</span>
+          <h3>Zytron Pro</h3>
+          <p class="desc">Internal version with ESP &amp; aim features</p>
+          <div class="price">350 BDT</div>
+          <button type="button" class="btn-primary buy-btn" data-product="Zytron Pro" data-price="350">Select Package</button>
+        </article>
+      </main>
+    </div>
+
+    <section class="orders-view" id="ordersView">
+      <div class="orders-card">
+        <h2>My Orders &amp; Keys</h2>
+        <div id="ordersContainer">
+          <p style="color:#94a3b8;font-size:13px;">No orders yet.</p>
+        </div>
+      </div>
+    </section>
+
+    <button type="button" class="floating-support" id="supportBtn">Support</button>
+
+    <footer class="bottom-nav">
+      <button type="button" class="nav-item active" id="navStorefront">Storefront</button>
+      <button type="button" class="nav-item" id="navOrders">Profile &amp; Orders</button>
+    </footer>
+  </div>
+
+  <!-- Transparent Login Modal -->
+  <div class="modal-backdrop" id="loginModal">
+    <div class="glass-modal">
+      <div class="modal-header">
+        <h3>User Login</h3>
+        <button type="button" class="close-btn" id="loginCloseBtn">&times;</button>
+      </div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginName">Username or Email</label>
+          <input type="text" id="loginName" required placeholder="Enter your name or email" />
+        </div>
+        <div class="form-group">
+          <label for="loginPass">Password</label>
+          <input type="password" id="loginPass" required placeholder="Enter password" />
+        </div>
+        <button type="submit" class="btn-primary">Login</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Order / Payment Modal (Nagad & Rocket click-to-reveal) -->
+  <div class="modal-backdrop" id="orderModal">
+    <div class="glass-modal">
+      <div class="modal-header">
+        <h3 id="orderTitle">Select Package</h3>
+        <button type="button" class="close-btn" id="orderCloseBtn">&times;</button>
+      </div>
+      <form id="orderForm">
+        <div class="form-group">
+          <label for="paymentMethod">Payment Method</label>
+          <select id="paymentMethod">
+            <option value="Nagad">Nagad</option>
+            <option value="Rocket">Rocket</option>
+          </select>
+        </div>
+        <div class="payment-box">
+          <div id="paymentNumberText">Number: Click button below to reveal</div>
+          <button type="button" class="reveal-btn" id="revealNumberBtn">Show Payment Number</button>
+        </div>
+        <div class="form-group">
+          <label for="trxId">Transaction ID (TrxID)</label>
+          <input type="text" id="trxId" required placeholder="Enter TrxID" />
+        </div>
+        <button type="submit" class="btn-primary">Confirm Order</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const PAYMENT_NUMBERS = {
+      Nagad: "01XXXXXXXXX",
+      Rocket: "01YYYYYYYYY"
+    };
+
+    const loginModal = document.getElementById("loginModal");
+    const orderModal = document.getElementById("orderModal");
+    const loginOpenBtn = document.getElementById("loginOpenBtn");
+    const loginCloseBtn = document.getElementById("loginCloseBtn");
+    const orderCloseBtn = document.getElementById("orderCloseBtn");
+    const loginForm = document.getElementById("loginForm");
+    const userPill = document.getElementById("userPill");
+    const userDisplay = document.getElementById("userDisplay");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    let selectedProduct = null;
+
+    function renderAuthState() {
+      const savedUser = localStorage.getItem("mph_user");
+      if (savedUser) {
+        loginOpenBtn.style.display = "none";
+        userPill.style.display = "flex";
+        userDisplay.textContent = savedUser;
+      } else {
+        loginOpenBtn.style.display = "inline-block";
+        userPill.style.display = "none";
+      }
+    }
+
+    loginOpenBtn.addEventListener("click", () => loginModal.classList.add("open"));
+    loginCloseBtn.addEventListener("click", () => loginModal.classList.remove("open"));
+    orderCloseBtn.addEventListener("click", () => orderModal.classList.remove("open"));
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("loginName").value.trim();
+      if (!name) return;
+      localStorage.setItem("mph_user", name);
+      loginModal.classList.remove("open");
+      renderAuthState();
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      localStorage.removeItem("mph_user");
+      renderAuthState();
+    });
+
+    // Category filter
+    document.querySelectorAll(".cat-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".cat-pill").forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        const cat = pill.dataset.cat;
+        document.querySelectorAll(".product-card").forEach((card) => {
+          card.style.display = (cat === "ALL" || card.dataset.category === cat) ? "flex" : "none";
+        });
+      });
+    });
+
+    // Buy button
+    document.querySelectorAll(".buy-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedProduct = {
+          name: btn.dataset.product,
+          price: btn.dataset.price
+        };
+        document.getElementById("orderTitle").textContent = `${selectedProduct.name} (${selectedProduct.price} BDT)`;
+        document.getElementById("paymentNumberText").textContent = "Number: Click button below to reveal";
+        orderModal.classList.add("open");
+      });
+    });
+
+    const paymentMethodSelect = document.getElementById("paymentMethod");
+    const paymentNumberText = document.getElementById("paymentNumberText");
+    const revealNumberBtn = document.getElementById("revealNumberBtn");
+
+    paymentMethodSelect.addEventListener("change", () => {
+      paymentNumberText.textContent = "Number: Click button below to reveal";
+    });
+
+    revealNumberBtn.addEventListener("click", () => {
+      const method = paymentMethodSelect.value;
+      paymentNumberText.textContent = `${method} Number: ${PAYMENT_NUMBERS[method] || "Not set"}`;
+    });
+
+    function renderOrders() {
+      const container = document.getElementById("ordersContainer");
+      const orders = JSON.parse(localStorage.getItem("mph_orders") || "[]");
+      if (!orders.length) {
+        container.innerHTML = '<p style="color:#94a3b8;font-size:13px;">No orders yet.</p>';
+        return;
+      }
+      container.innerHTML = orders
+        .map(
+          (o) => `
+          <div class="order-item">
+            <strong>${o.product}</strong> - ${o.price} BDT<br/>
+            <span>${o.method} | TrxID: ${o.trxId} | Key: <code>${o.key}</code></span>
+          </div>`
+        )
+        .join("");
+    }
+
+    document.getElementById("orderForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!selectedProduct) return;
+      const method = paymentMethodSelect.value;
+      const trxId = document.getElementById("trxId").value.trim();
+      if (!trxId) return;
+
+      const generatedKey = "MPH-" + Math.random().toString(36).substring(2, 10).toUpperCase();
+      const orders = JSON.parse(localStorage.getItem("mph_orders") || "[]");
+      orders.unshift({
+        product: selectedProduct.name,
+        price: selectedProduct.price,
+        method,
+        trxId,
+        key: generatedKey,
+        createdAt: new Date().toISOString()
+      });
+      localStorage.setItem("mph_orders", JSON.stringify(orders));
+      document.getElementById("trxId").value = "";
+      orderModal.classList.remove("open");
+      renderOrders();
+      alert("Order submitted! Key: " + generatedKey);
+    });
+
+    // Bottom navigation
+    const navStorefront = document.getElementById("navStorefront");
+    const navOrders = document.getElementById("navOrders");
+    const storefrontView = document.getElementById("storefrontView");
+    const ordersView = document.getElementById("ordersView");
+
+    navStorefront.addEventListener("click", () => {
+      navStorefront.classList.add("active");
+      navOrders.classList.remove("active");
+      storefrontView.style.display = "block";
+      ordersView.style.display = "none";
+    });
+
+    navOrders.addEventListener("click", () => {
+      navOrders.classList.add("active");
+      navStorefront.classList.remove("active");
+      storefrontView.style.display = "none";
+      ordersView.style.display = "block";
+      renderOrders();
+    });
+
+    document.getElementById("supportBtn").addEventListener("click", () => {
+      alert("Contact Mazed Panel House Support for instant help.");
+    });
+
+    renderAuthState();
+    renderOrders();
+  </script>
+</body>
+</html>
