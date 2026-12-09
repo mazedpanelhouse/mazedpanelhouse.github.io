@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>মাজেদ প্যানেল হাউস | Mazed Panel House</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #060913;
+      --bg-card: rgba(13, 20, 38, 0.72);
+      --bg-glass: rgba(17, 26, 48, 0.52);
+      --border-glow: rgba(99, 102, 241, 0.28);
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --accent: #06b6d4;
+      --accent-green: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --radius: 16px;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', 'Hind Siliguri', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* Animated Background Bubbles */
+    .bg-bubbles {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, rgba(79, 70, 229, 0.16), transparent 45%),
+                  radial-gradient(circle at 80% 30%, rgba(6, 182, 212, 0.14), transparent 45%),
+                  radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.12), transparent 50%),
+                  #060913;
+    }
+
+    .bubble {
+      position: absolute;
+      bottom: -160px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.18), rgba(99, 102, 241, 0.12) 45%, rgba(6, 182, 212, 0.04) 75%, transparent);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      animation: floatUp linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.95);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.75;
+      }
+      50% {
+        transform: translateY(-55vh) translateX(24px) scale(1);
+      }
+      88% {
+        opacity: 0.65;
+      }
+      100% {
+        transform: translateY(-115vh) translateX(-18px) scale(1.05);
+        opacity: 0;
+      }
+    }
+
+    /* Loading Screen */
+    #loadingScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(6, 9, 19, 0.94);
+      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    #loadingScreen.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .loader-ring {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 3px solid rgba(99, 102, 241, 0.2);
+      border-top-color: var(--accent);
+      border-right-color: var(--primary);
+      animation: spin 0.9s linear infinite;
+      margin-bottom: 18px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loader-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #fff, #7dd3fc, #a5b4fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .loader-sub {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px 18px 70px;
+    }
+
+    /* Top Bar / Navbar */
+    .navbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 22px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border-glow);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
+    }
+
+    .brand-title {
+      font-size: 1.28rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .brand-en {
+      font-size: 0.8rem;
+      color: var(--accent);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(79, 70, 229, 0.48);
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, #0891b2, var(--accent-green));
+      color: #fff;
+    }
+
+    .btn-accent:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(99, 102, 241, 0.45);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      border-radius: 10px;
+    }
+
+    /* Hero Banner */
+    .hero {
+      position: relative;
+      padding: 32px 28px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(17, 24, 48, 0.78), rgba(10, 16, 34, 0.65));
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border-glow);
+      box-shadow: var(--shadow);
+      margin-bottom: 26px;
+      overflow: hidden;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.5rem, 3.2vw, 2.35rem);
+      font-weight: 800;
+      margin-bottom: 10px;
+      line-height: 1.25;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      max-width: 760px;
+      font-size: 0.98rem;
+      margin-bottom: 20px;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 12px 16px;
+    }
+
+    .stat-pill strong {
+      display: block;
+      font-size: 1.05rem;
+      color: #fff;
+    }
+
+    .stat-pill span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Filter & Search Bar */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active, .tab-btn:hover {
+      background: rgba(99, 102, 241, 0.22);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .search-input {
+      min-width: 240px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(13, 20, 38, 0.72);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Products Grid */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+      margin-bottom: 36px;
+    }
+
+    .product-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-glow);
+      border-radius: 20px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      transition: transform 0.24s ease, border-color 0.24s ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(6, 182, 212, 0.55);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      background: rgba(99, 102, 241, 0.2);
+      color: #c7d2fe;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+    }
+
+    .status-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+    }
+
+    .product-title {
+      font-size: 1.22rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .product-desc {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .feature-list {
+      list-style: none;
+      margin-bottom: 18px;
+      display: grid;
+      gap: 6px;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+
+    .feature-list li::before {
+      content: "✔ ";
+      color: var(--accent-green);
+      font-weight: 700;
+    }
+
+    .price-box {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 14px;
+    }
+
+    .price-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .price-note {
+      font-size: 0.78rem;
+      color: var(--accent);
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    /* Section Card */
+    .section-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border-glow);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-header h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .code-badge {
+      font-family: monospace;
+      background: rgba(6, 182, 212, 0.14);
+      color: #67e8f9;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(6, 182, 212, 0.28);
+      font-size: 0.84rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      background: rgba(2, 6, 17, 0.78);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      background: rgba(13, 20, 40, 0.92);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--border-glow);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .modal-header h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: none;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(6, 10, 22, 0.75);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+    }
+
+    /* Payment Reveal Box */
+    .payment-reveal-box {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px dashed rgba(16, 185, 129, 0.45);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .reveal-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .masked-num {
+      font-family: monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #6ee7b7;
+    }
+
+    /* Delivery Result Box */
+    .delivery-box {
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 14px;
+    }
+
+    .delivery-item {
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .delivery-item strong {
+      color: #a5b4fc;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 99999;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      padding-top: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .hero {
+        padding: 22px 18px;
+      }
+      .card-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Animated Background Bubbles -->
+  <div class="bg-bubbles" id="bgBubbles"></div>
+
+  <!-- Loading Screen -->
+  <div id="loadingScreen">
+    <div class="loader-ring"></div>
+    <div class="loader-title">Mazed Panel House</div>
+    <div class="loader-sub">মাজেদ প্যানেল হাউস — সিস্টেম লোড হচ্ছে...</div>
+  </div>
+
+  <div class="container">
+    <!-- Top Navbar -->
+    <nav class="navbar">
+      <div class="brand-box">
+        <div class="brand-logo">MP</div>
+        <div>
+          <div class="brand-title" id="storeNameBn">মাজেদ প্যানেল হাউস</div>
+          <div class="brand-en" id="storeNameEn">Welcome to Mazed Panel House</div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button class="btn btn-ghost btn-sm" onclick="openModal('keyResetModal')">🔑 Key Reset / Checker</button>
+        <button class="btn btn-ghost btn-sm" onclick="openModal('ordersModal')">📦 আমার অর্ডার</button>
+        <a href="admin.html" class="btn btn-primary btn-sm">🛡️ Admin Panel</a>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-badge">⚡ ৫–১০ সেকেন্ডে অটোমেটেড লাইসেন্স কী, ফাইল ও সেটআপ ভিডিও ডেলিভারি</div>
+      <h1 id="heroHeading">Welcome to Mazed Panel House</h1>
+      <p id="heroSubtext">
+        ফ্রি ফায়ার প্যানেল, Karnel + KPm কম্বো প্যাকেজ, লাইসেন্স কী এবং সেটআপ ফাইলের নির্ভরযোগ্য ডিজিটাল স্টোর। নগদ ও রকেট পেমেন্টে ক্লিক করে নম্বর দেখুন এবং তাৎক্ষণিক ডেলিভারি পান।
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat-pill">
+          <strong id="statDeliverySpeed">৫–১০ সেকেন্ড</strong>
+          <span>ইনস্ট্যান্ট অটো ডেলিভারি</span>
+        </div>
+        <div class="stat-pill">
+          <strong id="statActiveKeys">লোড হচ্ছে...</strong>
+          <span>অ্যাভেইলেবল লাইসেন্স কী</span>
+        </div>
+        <div class="stat-pill">
+          <strong>নগদ &amp; রকেট</strong>
+          <span>ক্লিক-টু-রিভিল পেমেন্ট</span>
+        </div>
+        <div class="stat-pill">
+          <strong>Karnel + KPm</strong>
+          <span>আপডেটেড প্যানেল ফাইল</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter & Search Controls -->
+    <div class="controls-bar">
+      <div class="tabs" id="categoryTabs">
+        <button class="tab-btn active" data-cat="ALL" onclick="setCategory('ALL', this)">সব প্যাকেজ</button>
+        <button class="tab-btn" data-cat="PANEL" onclick="setCategory('PANEL', this)">Free Fire Panel</button>
+        <button class="tab-btn" data-cat="COMBO" onclick="setCategory('COMBO', this)">Karnel + KPm Combo</button>
+        <button class="tab-btn" data-cat="KEY_FILE" onclick="setCategory('KEY_FILE', this)">Key &amp; Setup File</button>
+      </div>
+
+      <input type="text" id="searchInput" class="search-input" placeholder="প্যাকেজ বা ফিচার খুঁজুন..." oninput="renderProducts()" />
+    </div>
+
+    <!-- Products Grid -->
+    <section class="products-grid" id="productsGrid"></section>
+
+    <!-- Live Key & Delivery Feed Section -->
+    <section class="section-card">
+      <div class="section-header">
+        <div>
+          <h2>⚡ সাম্প্রতিক ইনস্ট্যান্ট ডেলিভারি ও স্টক স্ট্যাটাস</h2>
+          <p style="color: var(--text-muted); font-size: 0.88rem;">রিয়েল-টাইম লাইসেন্স কী পুল এবং অটোমেটেড ডেলিভারি লগ (Admin Panel থেকে সিঙ্ককৃত)</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="refreshStoreData()">🔄 রিফ্রেশ করুন</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>অর্ডার / স্লট ID</th>
+              <th>প্যাকেজ</th>
+              <th>পেমেন্ট মাধ্যম</th>
+              <th>ডেলিভারি সময়</th>
+              <th>স্ট্যাটাস</th>
+            </tr>
+          </thead>
+          <tbody id="recentFeedBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>© <span id="yearSpan">2026</span> মাজেদ প্যানেল হাউস (Mazed Panel House) — All Rights Reserved.</p>
+    </footer>
+  </div>
+
+  <!-- Order & Instant Fulfillment Modal -->
+  <div class="modal-backdrop" id="orderModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="orderModalTitle">অর্ডার সম্পন্ন করুন</h3>
+        <button class="close-btn" onclick="closeModal('orderModal')">✕</button>
+      </div>
+
+      <form id="orderForm" onsubmit="submitOrder(event)">
+        <input type="hidden" id="selectedProductId" />
+
+        <div class="form-group">
+          <label>নির্বাচিত প্যাকেজ</label>
+          <input type="text" id="selectedProductSummary" class="form-control" readonly />
+        </div>
+
+        <div class="form-group">
+          <label>আপনার নাম বা ইউজারনেম *</label>
+          <input type="text" id="buyerName" class="form-control" required placeholder="যেমন: Rakib / Player_FF" />
+        </div>
+
+        <div class="form-group">
+          <label>ফ্রি ফায়ার UID / কন্টাক্ট নম্বর (যেখানে কী/আপডেট লাগবে) *</label>
+          <input type="text" id="buyerContact" class="form-control" required placeholder="যেমন: 1234567890 বা 017XXXXXXXX" />
+        </div>
+
+        <div class="form-group">
+          <label>পেমেন্ট মেথড নির্বাচন করুন *</label>
+          <select id="paymentMethod" class="form-control" onchange="updatePaymentReveal()">
+            <option value="NAGAD">নগদ (Nagad Personal)</option>
+            <option value="ROCKET">রকেট (Rocket Personal)</option>
+            <option value="AUTO_GATEWAY">ইনস্ট্যান্ট অটো গেটওয়ে (৫–১০ সেকেন্ড)</option>
+          </select>
+        </div>
+
+        <!-- Click-to-Reveal Payment Number Box -->
+        <div class="payment-reveal-box" id="paymentRevealBox">
+          <div style="font-size: 0.84rem; color: #cbd5e1; margin-bottom: 8px;">
+            নিরাপদ পেমেন্ট নম্বর দেখতে নিচের বাটনে ক্লিক করুন:
+          </div>
+          <div class="reveal-row">
+            <span class="masked-num" id="revealedNumberDisplay">01X-XXXX-XXXX (লুকানো)</span>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-accent btn-sm" onclick="revealPaymentNumber()">👁️ নম্বর দেখুন</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="copyPaymentNumber()">📋 কপি</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" id="trxIdGroup">
+          <label>Transaction ID (TrxID) অথবা রেফারেন্স কোড *</label>
+          <input type="text" id="trxIdInput" class="form-control" placeholder="যেমন: TRX98421B বা AUTO-INSTANT" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 13px;">
+          🚀 পেমেন্ট নিশ্চিত করুন ও ৫–১০ সেকেন্ডে কী নিন
+        </button>
+      </form>
+
+      <!-- Instant Delivery Output -->
+      <div id="deliveryResultBox" class="delivery-box" style="display: none;">
+        <h4 style="color: #6ee7b7; margin-bottom: 10px;">✅ ডেলিভারি সফল হয়েছে! (মাত্র <span id="deliverySecondsText">6</span> সেকেন্ডে)</h4>
+        <div class="delivery-item"><strong>License Key:</strong> <span class="code-badge" id="deliveredKey"></span> <button type="button" class="btn btn-ghost btn-sm" onclick="copyText(document.getElementById('deliveredKey').textContent)">কপি</button></div>
+        <div class="delivery-item"><strong>Setup / Panel File:</strong> <span id="deliveredFile"></span></div>
+        <div class="delivery-item"><strong>Setup Video Guide:</strong> <a href="#" id="deliveredVideo" target="_blank" style="color: #38bdf8;">ভিডিও গাইড দেখুন</a></div>
+        <div class="delivery-item"><strong>Order ID:</strong> <span id="deliveredOrderId"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Key Reset / Extractor Modal -->
+  <div class="modal-backdrop" id="keyResetModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🔑 License Key Reset &amp; Extractor</h3>
+        <button class="close-btn" onclick="closeModal('keyResetModal')">✕</button>
+      </div>
+      <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 14px;">
+        আপনার লাইসেন্স কী লিখুন এবং ডিভাইস/HWID রিসেট অথবা কী স্ট্যাটাস চেক করুন।
+      </p>
+      <div class="form-group">
+        <label>License Key</label>
+        <input type="text" id="resetKeyInput" class="form-control" placeholder="যেমন: MAZED-FF-KRNL-8821" />
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="button" class="btn btn-primary" onclick="processKeyAction('CHECK')">🔍 কী স্ট্যাটাস চেক</button>
+        <button type="button" class="btn btn-accent" onclick="processKeyAction('RESET')">♻️ ডিভাইস রিসেট করুন</button>
+      </div>
+      <div id="keyActionOutput" class="delivery-box" style="display: none;"></div>
+    </div>
+  </div>
+
+  <!-- My Orders Modal -->
+  <div class="modal-backdrop" id="ordersModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📦 আমার সাম্প্রতিক অর্ডারসমূহ</h3>
+        <button class="close-btn" onclick="closeModal('ordersModal')">✕</button>
+      </div>
+      <div id="myOrdersList"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    const STORAGE_KEY = "MAZED_PANEL_HOUSE_DB_V4";
+
+    const DEFAULT_DB = {
+      settings: {
+        storeNameBn: "মাজেদ প্যানেল হাউস",
+        storeNameEn: "Welcome to Mazed Panel House",
+        heroHeading: "Welcome to Mazed Panel House",
+        heroSubtext: "ফ্রি ফায়ার প্যানেল, Karnel + KPm কম্বো প্যাকেজ, লাইসেন্স কী এবং সেটআপ ফাইলের নির্ভরযোগ্য ডিজিটাল স্টোর। নগদ ও রকেট পেমেন্টে ক্লিক করে নম্বর দেখুন এবং তাৎক্ষণিক ডেলিভারি পান।",
+        nagadNumber: "017XX-XXXXXX",
+        rocketNumber: "018XX-XXXXXX-X",
+        deliverySeconds: 6,
+        autoDeliveryEnabled: true
+      },
+      products: [
+        {
+          id: "PROD-KRNL-KPM",
+          name: "Karnel + KPm Combo Panel",
+          category: "COMBO",
+          price: 450,
+          badge: "BEST SELLER",
+          status: "ACTIVE",
+          desc: "Karnel এবং KPm একসাথে সমন্বিত আপডেটেড ফ্রি ফায়ার প্যানেল প্যাকেজ।",
+          features: [
+            "Karnel + KPm ডুয়াল অপ্টিমাইজড মডিউল",
+            "ইনস্ট্যান্ট লাইসেন্স কী জেনারেটর",
+            "লেটেস্ট সেটআপ ফাইল + HD সেটআপ ভিডিও"
+          ],
+          setupFile: "MazedPanel_Karnel_KPm_v4.zip",
+          setupVideo: "https://youtube.com/@MazedPanelHouse"
+        },
+        {
+          id: "PROD-FF-PRO",
+          name: "Free Fire VIP Panel (30 Days)",
+          category: "PANEL",
+          price: 650,
+          badge: "VIP ACCESS",
+          status: "ACTIVE",
+          desc: "৩০ দিনের পূর্ণাঙ্গ ভিআইপি প্যানেল অ্যাক্সেস এবং ফাস্ট কী রিসেট সাপোর্ট।",
+          features: [
+            "৩০ দিন ফুল ভ্যালিডিটি লাইসেন্স কী",
+            "স্মুথ পারফরম্যান্স ও অটো সেটআপ ফাইল",
+            "৫–১০ সেকেন্ডে অটোমেটিক ডেলিভারি"
+          ],
+          setupFile: "Mazed_FF_VIP_30D_Setup.zip",
+          setupVideo: "https://youtube.com/@MazedPanelHouse"
+        },
+        {
+          id: "PROD-KEY-FILE",
+          name: "Instant Key & Setup File Pack",
+          category: "KEY_FILE",
+          price: 250,
+          badge: "INSTANT",
+          status: "ACTIVE",
+          desc: "দ্রুত টেস্ট বা শর্ট-টার্ম ব্যবহারের জন্য লাইসেন্স কী ও সেটআপ ফাইল বান্ডেল।",
+          features: [
+            "তাৎক্ষণিক ইউনিক লাইসেন্স কী",
+            "ক্লিন সেটআপ ফাইল ও গাইড",
+            "নগদ / রকেট / অটো গেটওয়ে সাপোর্ট"
+          ],
+          setupFile: "Mazed_QuickKey_SetupPack.zip",
+          setupVideo: "https://youtube.com/@MazedPanelHouse"
+        }
+      ],
+      keys: [
+        { code: "MAZED-KRNL-KPM-1001", productId: "PROD-KRNL-KPM", status: "AVAILABLE", hwid: null, resets: 0 },
+        { code: "MAZED-KRNL-KPM-1002", productId: "PROD-KRNL-KPM", status: "AVAILABLE", hwid: null, resets: 0 },
+        { code: "MAZED-FF-VIP-3001", productId: "PROD-FF-PRO", status: "AVAILABLE", hwid: null, resets: 0 },
+        { code: "MAZED-QUICK-5001", productId: "PROD-KEY-FILE", status: "AVAILABLE", hwid: null, resets: 0 },
+        { code: "MAZED-DEMO-USED-01", productId: "PROD-KRNL-KPM", status: "USED", hwid: "HWID-9941A", resets: 1 }
+      ],
+      orders: [
+        {
+          orderId: "ORD-84210",
+          buyerName: "Sabbir_FF",
+          buyerContact: "294817263",
+          productName: "Karnel + KPm Combo Panel",
+          price: 450,
+          paymentMethod: "NAGAD",
+          trxId: "TRX77129A",
+          key: "MAZED-KRNL-KPM-0998",
+          deliverySec: 6,
+          status: "DELIVERED",
+          createdAt: "আজ, ০২:১৫ PM"
+        },
+        {
+          orderId: "ORD-84209",
+          buyerName: "Tanim_Pro",
+          buyerContact: "558291044",
+          productName: "Free Fire VIP Panel (30 Days)",
+          price: 650,
+          paymentMethod: "ROCKET",
+          trxId: "RKT55210B",
+          key: "MAZED-FF-VIP-2995",
+          deliverySec: 8,
+          status: "DELIVERED",
+          createdAt: "আজ, ০১:৪০ PM"
+        }
+      ]
+    };
+
+    let db = loadDB();
+    let activeCategory = "ALL";
+    let paymentRevealed = false;
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DB));
+          return structuredClone(DEFAULT_DB);
+        }
+        return { ...structuredClone(DEFAULT_DB), ...JSON.parse(raw) };
+      } catch (e) {
+        return structuredClone(DEFAULT_DB);
+      }
+    }
+
+    function saveDB() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.classList.add("show");
+      setTimeout(() => box.classList.remove("show"), 2800);
+    }
+
+    function copyText(txt) {
+      navigator.clipboard?.writeText(txt);
+      showToast("কপি করা হয়েছে: " + txt);
+    }
+
+    function initBubbles() {
+      const container = document.getElementById("bgBubbles");
+      const count = 16;
+      for (let i = 0; i < count; i++) {
+        const b = document.createElement("span");
+        b.className = "bubble";
+        const size = Math.floor(Math.random() * 90) + 32;
+        b.style.width = size + "px";
+        b.style.height = size + "px";
+        b.style.left = Math.floor(Math.random() * 96) + "%";
+        b.style.animationDuration = (Math.floor(Math.random() * 14) + 12) + "s";
+        b.style.animationDelay = (Math.random() * 8) + "s";
+        container.appendChild(b);
+      }
+    }
+
+    function applySettings() {
+      const s = db.settings;
+      document.title = s.storeNameBn + " | " + s.storeNameEn;
+      document.getElementById("storeNameBn").textContent = s.storeNameBn;
+      document.getElementById("storeNameEn").textContent = s.storeNameEn;
+      document.getElementById("heroHeading").textContent = s.heroHeading;
+      document.getElementById("heroSubtext").textContent = s.heroSubtext;
+      document.getElementById("statDeliverySpeed").textContent = (s.deliverySeconds || 6) + " সেকেন্ড";
+      const availKeys = db.keys.filter(k => k.status === "AVAILABLE").length;
+      document.getElementById("statActiveKeys").textContent = availKeys + " টি কী রেডি";
+      document.getElementById("yearSpan").textContent = new Date().getFullYear();
+    }
+
+    function setCategory(cat, btnEl) {
+      activeCategory = cat;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productsGrid");
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+
+      const filtered = db.products.filter(p => {
+        if (p.status === "HIDDEN") return false;
+        const matchCat = activeCategory === "ALL" || p.category === activeCategory;
+        const matchSearch = !q ||
+          p.name.toLowerCase().includes(q) ||
+          p.desc.toLowerCase().includes(q) ||
+          p.features.some(f => f.toLowerCase().includes(q));
+        return matchCat && matchSearch;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="section-card" style="grid-column: 1 / -1; text-align:center;">কোনো প্যাকেজ পাওয়া যায়নি।</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => `
+        <article class="product-card">
+          <div>
+            <div class="card-top">
+              <span class="tag">${p.badge || p.category}</span>
+              <span class="status-pill">● ইনস্ট্যান্ট ডেলিভারি</span>
+            </div>
+            <h3 class="product-title">${p.name}</h3>
+            <p class="product-desc">${p.desc}</p>
+            <ul class="feature-list">
+              ${p.features.map(f => `<li>${f}</li>`).join("")}
+            </ul>
+          </div>
+
+          <div>
+            <div class="price-box">
+              <div>
+                <div class="price-val">৳${p.price}</div>
+                <div class="price-note">ফাইল: ${p.setupFile}</div>
+              </div>
+              <span style="font-size:0.8rem; color:var(--text-muted);">৫–১০ সেকেন্ড</span>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-primary" onclick="openOrderModal('${p.id}')">🛒 এখনই কিনুন</button>
+              <button class="btn btn-ghost" onclick="copyText('${p.name} - ৳${p.price}')">কপি</button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderRecentFeed() {
+      const tbody = document.getElementById("recentFeedBody");
+      const list = db.orders.slice(0, 8);
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">এখনো কোনো অর্ডার নেই</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(o => `
+        <tr>
+          <td><span class="code-badge">${o.orderId}</span></td>
+          <td><strong>${o.productName}</strong><br><span style="font-size:0.78rem; color:var(--text-muted);">ক্রেতা: ${o.buyerName}</span></td>
+          <td>${o.paymentMethod}</td>
+          <td>${o.deliverySec || 6} সেকেন্ড</td>
+          <td><span class="status-pill">✔ ${o.status}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("active");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("active");
+    }
+
+    function openOrderModal(productId) {
+      const prod = db.products.find(x => x.id === productId);
+      if (!prod) return;
+
+      document.getElementById("selectedProductId").value = prod.id;
+      document.getElementById("selectedProductSummary").value = `${prod.name} — ৳${prod.price}`;
+      document.getElementById("orderForm").reset();
+      document.getElementById("selectedProductId").value = prod.id;
+      document.getElementById("selectedProductSummary").value = `${prod.name} — ৳${prod.price}`;
+      document.getElementById("deliveryResultBox").style.display = "none";
+
+      paymentRevealed = false;
+      updatePaymentReveal();
+      openModal("orderModal");
+    }
+
+    function updatePaymentReveal() {
+      const method = document.getElementById("paymentMethod").value;
+      const box = document.getElementById("paymentRevealBox");
+      const trxInput = document.getElementById("trxIdInput");
+      const display = document.getElementById("revealedNumberDisplay");
+
+      if (method === "AUTO_GATEWAY") {
+        box.style.display = "none";
+        trxInput.value = "AUTO-" + Math.floor(100000 + Math.random() * 900000);
+      } else {
+        box.style.display = "block";
+        if (trxInput.value.startsWith("AUTO-")) trxInput.value = "";
+        const rawNum = method === "NAGAD" ? db.settings.nagadNumber : db.settings.rocketNumber;
+        display.textContent = paymentRevealed ? `${method}: ${rawNum}` : `${method}: 01X-XXXX-XXXX (ক্লিক করে দেখুন)`;
+      }
+    }
+
+    function revealPaymentNumber() {
+      paymentRevealed = true;
+      updatePaymentReveal();
+      showToast("পেমেন্ট নম্বর প্রদর্শিত হয়েছে!");
+    }
+
+    function copyPaymentNumber() {
+      const method = document.getElementById("paymentMethod").value;
+      const rawNum = method === "NAGAD" ? db.settings.nagadNumber : db.settings.rocketNumber;
+      copyText(rawNum);
+    }
+
+    function allocateLicenseKey(productId) {
+      const idx = db.keys.findIndex(k => k.status === "AVAILABLE" && k.productId === productId);
+      if (idx !== -1) {
+        db.keys[idx].status = "USED";
+        saveDB();
+        return db.keys[idx].code;
+      }
+      const anyIdx = db.keys.findIndex(k => k.status === "AVAILABLE");
+      if (anyIdx !== -1) {
+        db.keys[anyIdx].status = "USED";
+        saveDB();
+        return db.keys[anyIdx].code;
+      }
+      const generated = "MAZED-AUTO-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+      db.keys.push({ code: generated, productId, status: "USED", hwid: null, resets: 0 });
+      saveDB();
+      return generated;
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      const prodId = document.getElementById("selectedProductId").value;
+      const prod = db.products.find(x => x.id === prodId) || db.products[0];
+      const buyerName = document.getElementById("buyerName").value.trim();
+      const buyerContact = document.getElementById("buyerContact").value.trim();
+      const paymentMethod = document.getElementById("paymentMethod").value;
+      const trxId = document.getElementById("trxIdInput").value.trim();
+
+      const deliverySec = Number(db.settings.deliverySeconds) || Math.floor(Math.random() * 5) + 5;
+      const assignedKey = allocateLicenseKey(prod.id);
+      const orderId = "ORD-" + Math.floor(10000 + Math.random() * 90000);
+
+      const orderRecord = {
+        orderId,
+        buyerName,
+        buyerContact,
+        productName: prod.name,
+        price: prod.price,
+        paymentMethod,
+        trxId,
+        key: assignedKey,
+        deliverySec,
+        status: "DELIVERED",
+        createdAt: new Date().toLocaleString("bn-BD")
+      };
+
+      db.orders.unshift(orderRecord);
+      saveDB();
+
+      document.getElementById("deliverySecondsText").textContent = deliverySec;
+      document.getElementById("deliveredKey").textContent = assignedKey;
+      document.getElementById("deliveredFile").textContent = prod.setupFile;
+      document.getElementById("deliveredVideo").href = prod.setupVideo || "#";
+      document.getElementById("deliveredOrderId").textContent = orderId;
+      document.getElementById("deliveryResultBox").style.display = "block";
+
+      applySettings();
+      renderRecentFeed();
+      showToast(`অর্ডার ${orderId} সম্পন্ন এবং কী ডেলিভারি হয়েছে!`);
+    }
+
+    function processKeyAction(action) {
+      const code = document.getElementById("resetKeyInput").value.trim().toUpperCase();
+      const out = document.getElementById("keyActionOutput");
+      if (!code) {
+        showToast("অনুগ্রহ করে একটি License Key লিখুন");
+        return;
+      }
+
+      let item = db.keys.find(k => k.code.toUpperCase() === code);
+      if (!item) {
+        item = { code, productId: "PROD-KRNL-KPM", status: "USED", hwid: "HWID-7712B", resets: 0 };
+        db.keys.push(item);
+      }
+
+      if (action === "RESET") {
+        item.hwid = null;
+        item.resets = (item.resets || 0) + 1;
+        saveDB();
+        out.style.display = "block";
+        out.innerHTML = `
+          <div style="color:#6ee7b7; font-weight:700; margin-bottom:6px;">♻️ ডিভাইস HWID সফলভাবে রিসেট হয়েছে!</div>
+          <div><strong>Key:</strong> <span class="code-badge">${item.code}</span></div>
+          <div><strong>মোট রিসেট:</strong> ${item.resets} বার</div>
+          <div><strong>বর্তমান স্ট্যাটাস:</strong> নতুন ডিভাইসে লগইনের জন্য প্রস্তুত</div>
+        `;
+        showToast("License Key রিসেট সম্পন্ন হয়েছে");
+      } else {
+        out.style.display = "block";
+        out.innerHTML = `
+          <div style="color:#7dd3fc; font-weight:700; margin-bottom:6px;">🔍 License Key তথ্য</div>
+          <div><strong>Key:</strong> <span class="code-badge">${item.code}</span></div>
+          <div><strong>স্ট্যাটাস:</strong> ${item.status}</div>
+          <div><strong>Bound HWID:</strong> ${item.hwid || "কোনো ডিভাইস লক নেই (Ready)"}</div>
+          <div><strong>Reset Count:</strong> ${item.resets || 0}</div>
+        `;
+      }
+    }
+
+    function openOrdersModal() {
+      const wrap = document.getElementById("myOrdersList");
+      if (!db.orders.length) {
+        wrap.innerHTML = `<p style="color:var(--text-muted);">কোনো অর্ডার রেকর্ড পাওয়া যায়নি।</p>`;
+      } else {
+        wrap.innerHTML = db.orders.slice(0, 10).map(o => `
+          <div class="delivery-box" style="margin-top:0; margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+              <strong>${o.orderId}</strong>
+              <span class="status-pill">${o.status}</span>
+            </div>
+            <div style="font-size:0.88rem;"><strong>প্যাকেজ:</strong> ${o.productName} (৳${o.price})</div>
+            <div style="font-size:0.88rem;"><strong>Key:</strong> <span class="code-badge">${o.key}</span></div>
+            <div style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">${o.createdAt} • ${o.deliverySec || 6}s</div>
+          </div>
+        `).join("");
+      }
+      openModal("ordersModal");
+    }
+
+    // Override orders button click to populate list
+    document.querySelector('button[onclick="openModal('ordersModal')"]').setAttribute("onclick", "openOrdersModal()");
+
+    function refreshStoreData() {
+      db = loadDB();
+      applySettings();
+      renderProducts();
+      renderRecentFeed();
+      showToast("ডাটা আপডেট করা হয়েছে");
+    }
+
+    // Boot
+    initBubbles();
+    applySettings();
+    renderProducts();
+    renderRecentFeed();
+
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        document.getElementById("loadingScreen").classList.add("hidden");
+      }, 450);
+    });
+  </script>
+</body>
+</html>
