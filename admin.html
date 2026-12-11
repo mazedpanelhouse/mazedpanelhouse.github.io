@@ -1381,7 +1381,8 @@
       const imgFile = document.getElementById("editProdImageFile").files[0];
       if (imgFile) imageUrl = await compressImageFile(imgFile, 700, 0.72);
 
-      const rawLines = document.getElementById("editProdPackagesText").value.split(/?
+      const rawLines = document.getElementById("editProdPackagesText").value.split(/
+?
 /);
       const options = [];
       rawLines.forEach((line) => {
