@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAZED PANEL HOUSE</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #070510;
+      color: #ffffff;
+      min-height: 100vh;
+      padding-bottom: 84px;
+      overflow-x: hidden;
+    }
+
+    /* Animated background bubbles */
+    .bg-bubbles {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bubble {
+      position: absolute;
+      bottom: -140px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(168, 85, 247, 0.34), rgba(236, 72, 153, 0.1));
+      animation: rise linear infinite;
+    }
+
+    .bubble:nth-child(1) { width: 100px; height: 100px; left: 6%; animation-duration: 14s; animation-delay: 0s; }
+    .bubble:nth-child(2) { width: 65px; height: 65px; left: 24%; animation-duration: 11s; animation-delay: 2s; }
+    .bubble:nth-child(3) { width: 130px; height: 130px; left: 48%; animation-duration: 18s; animation-delay: 4s; }
+    .bubble:nth-child(4) { width: 75px; height: 75px; left: 72%; animation-duration: 13s; animation-delay: 1s; }
+    .bubble:nth-child(5) { width: 95px; height: 95px; left: 88%; animation-duration: 16s; animation-delay: 3s; }
+
+    @keyframes rise {
+      0% { transform: translateY(0) scale(1); opacity: 0; }
+      15% { opacity: 0.75; }
+      85% { opacity: 0.55; }
+      100% { transform: translateY(-118vh) scale(1.12); opacity: 0; }
+    }
+
+    /* 5-Second Blur Loader with Store Logo & 1-100 Counter */
+    .blur-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(7, 5, 16, 0.72);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      transition: opacity 0.4s ease;
+    }
+
+    .blur-loader.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .loader-logo-wrap {
+      width: 112px;
+      height: 112px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, #7c3aed, #ec4899, #f59e0b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 900;
+      overflow: hidden;
+      box-shadow: 0 0 38px rgba(168, 85, 247, 0.65);
+      filter: blur(1.5px);
+      animation: pulseGlow 1.5s infinite alternate;
+    }
+
+    .loader-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    @keyframes pulseGlow {
+      from { transform: scale(0.97); }
+      to { transform: scale(1.04); }
+    }
+
+    .loader-title {
+      margin-top: 16px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      color: #f3e8ff;
+    }
+
+    .loader-percent {
+      margin-top: 10px;
+      font-size: 32px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #c084fc, #f472b6, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .loader-bar-bg {
+      width: 220px;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .loader-bar-fill {
+      height: 100%;
+      width: 1%;
+      background: linear-gradient(90deg, #7c3aed, #ec4899, #f59e0b);
+      transition: width 0.06s linear;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Top Header: Logo at top-left, NO Admin button */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      background: rgba(16, 11, 33, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 25;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #7c3aed, #ec4899, #f59e0b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 13px;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.45);
+    }
+
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-info h1 {
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-info p {
+      font-size: 10px;
+      color: #e9d5ff;
+      letter-spacing: 0.3px;
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-login {
+      background: linear-gradient(90deg, #7c3aed, #ec4899);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(236, 72, 153, 0.35);
+    }
+
+    .user-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(124, 58, 237, 0.28);
+      border: 1px solid rgba(192, 132, 252, 0.5);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Top Notice Board directly above Slider with NOTICE badge on top-left corner */
+    .top-notice-board {
+      margin: 12px 14px 0;
+      background: linear-gradient(90deg, rgba(88, 28, 135, 0.72), rgba(157, 23, 77, 0.55));
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .notice-tag-left {
+      background: linear-gradient(90deg, #f59e0b, #ec4899);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 4px 9px;
+      border-radius: 7px;
+      letter-spacing: 0.6px;
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+
+    .notice-marquee {
+      font-size: 12px;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    /* Unlimited Slider Banner */
+    .slider-section {
+      padding: 12px 14px 6px;
+    }
+
+    .slider-box {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      background: linear-gradient(135deg, rgba(88, 28, 135, 0.5), rgba(190, 24, 93, 0.32), rgba(18, 13, 38, 0.94));
+      min-height: 170px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .slide-item {
+      display: none;
+      position: relative;
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .slide-item.active {
+      display: block;
+    }
+
+    .slide-item img {
+      width: 100%;
+      height: 205px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .slide-overlay {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 14px 16px;
+      background: linear-gradient(180deg, transparent, rgba(7, 5, 16, 0.92));
+    }
+
+    .slide-overlay h2 {
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .slide-overlay p {
+      font-size: 12px;
+      color: #e2e8f0;
+      margin-top: 2px;
+    }
+
+    .slide-video-pill {
+      display: inline-block;
+      margin-top: 6px;
+      background: rgba(236, 72, 153, 0.85);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .slider-dots {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      gap: 6px;
+      z-index: 4;
+    }
+
+    .slider-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+      border: none;
+      cursor: pointer;
+    }
+
+    .slider-dot.active {
+      width: 20px;
+      border-radius: 999px;
+      background: #f59e0b;
+    }
+
+    /* Store Closed Banner */
+    .store-closed-banner {
+      display: none;
+      margin: 12px 14px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      text-align: center;
+    }
+
+    .store-closed-banner h3 {
+      font-size: 16px;
+      font-weight: 900;
+      color: #fecaca;
+    }
+
+    .store-closed-banner p {
+      font-size: 12px;
+      color: #fee2e2;
+      margin-top: 4px;
+    }
+
+    /* Category Pills */
+    .category-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .category-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      background: rgba(23, 17, 45, 0.92);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .cat-pill.active {
+      background: linear-gradient(90deg, #7c3aed, #ec4899);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.45);
+    }
+
+    /* 2 columns on mobile phones, 3 columns on large screens */
+    .storefront-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+      padding: 0 14px;
+    }
+
+    @media (min-width: 900px) {
+      .storefront-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+    }
+
+    .product-card {
+      background: linear-gradient(180deg, rgba(24, 18, 48, 0.95), rgba(14, 10, 29, 0.97));
+      border: 1px solid rgba(168, 85, 247, 0.24);
+      border-radius: 16px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-thumb {
+      width: 100%;
+      height: 112px;
+      object-fit: cover;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 7px;
+      display: block;
+      background: rgba(9, 7, 20, 0.7);
+    }
+
+    @media (min-width: 900px) {
+      .card-thumb {
+        height: 155px;
+      }
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(124, 58, 237, 0.32);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      color: #f3e8ff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .status-badge {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .status-badge.maint {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+
+    .product-card h3 {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-top: 6px;
+    }
+
+    .product-card .desc {
+      font-size: 11px;
+      color: #cbd5e1;
+      line-height: 1.38;
+      margin-top: 3px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .product-card .price {
+      font-size: 13px;
+      font-weight: 900;
+      color: #fbbf24;
+      margin-bottom: 6px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 9px 10px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #7c3aed, #ec4899 55%, #f59e0b);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(124, 58, 237, 0.35);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Bottom Sections: Confirmed Orders Feed, Important Notice Box, Social Channels */
+    .bottom-feed-section {
+      margin: 18px 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-card {
+      background: rgba(19, 14, 38, 0.94);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      border-radius: 16px;
+      padding: 15px;
+    }
+
+    .section-card h3 {
+      font-size: 15px;
+      font-weight: 900;
+      margin-bottom: 10px;
+      color: #f3e8ff;
+    }
+
+    .live-order-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 12px;
+    }
+
+    .live-order-row:first-of-type {
+      border-top: none;
+    }
+
+    .important-notice-card {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.24), rgba(245, 158, 11, 0.14));
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      border-radius: 16px;
+      padding: 15px;
+    }
+
+    .important-notice-card h3 {
+      font-size: 15px;
+      font-weight: 900;
+      color: #fde68a;
+      margin-bottom: 6px;
+    }
+
+    .important-notice-card p {
+      font-size: 13px;
+      color: #f8fafc;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+
+    .social-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .social-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(124, 58, 237, 0.28);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* Profile View */
+    .profile-view {
+      display: none;
+      padding: 14px;
+    }
+
+    .profile-header-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .profile-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
+    }
+
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Transparent Glass Modals showing background bubbles */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 7, 20, 0.34);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .glass-modal {
+      width: 100%;
+      max-width: 420px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: rgba(20, 14, 42, 0.42);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h3 {
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 17px;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: #e2e8f0;
+      margin-bottom: 5px;
+      font-weight: 700;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(9, 7, 20, 0.62);
+      color: #ffffff;
+      font-size: 13px;
+    }
+
+    .pkg-option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .pkg-option-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      background: rgba(9, 7, 20, 0.62);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .pkg-option-btn.selected {
+      border-color: #f59e0b;
+      background: rgba(124, 58, 237, 0.38);
+    }
+
+    .payment-box {
+      background: rgba(9, 7, 20, 0.56);
+      border: 1px solid rgba(192, 132, 252, 0.38);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .reveal-btn {
+      margin-top: 8px;
+      background: rgba(124, 58, 237, 0.48);
+      border: 1px solid rgba(192, 132, 252, 0.55);
+      color: #ffffff;
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .support-links-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .support-link-btn {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+      background: linear-gradient(90deg, #2563eb, #7c3aed);
+    }
+
+    .support-link-btn.wa {
+      background: linear-gradient(90deg, #059669, #10b981);
+    }
+
+    /* Floating Support Button slightly above Bottom-Right Profile */
+    .floating-support {
+      position: fixed;
+      right: 14px;
+      bottom: 72px;
+      background: linear-gradient(90deg, #7c3aed, #f59e0b);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 17px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+      z-index: 26;
+    }
+
+    /* Bottom Navigation: Home at bottom-left, Profile at bottom-right */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      background: rgba(16, 11, 33, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      z-index: 25;
+    }
+
+    .nav-item {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 14px;
+      border-radius: 12px;
+    }
+
+    .nav-item.active {
+      color: #ffffff;
+      background: rgba(124, 58, 237, 0.3);
+    }
+
+    .nav-icon {
+      font-size: 16px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-bubbles" aria-hidden="true">
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+  </div>
+
+  <!-- 5-Second Blur Loader with Store Logo & 1 to 100 Counter -->
+  <div class="blur-loader" id="blurLoader">
+    <div class="loader-logo-wrap" id="loaderLogoWrap">MPH</div>
+    <div class="loader-title" id="loaderStoreTitle">MAZED PANEL HOUSE</div>
+    <div class="loader-percent" id="loaderPercent">1%</div>
+    <div class="loader-bar-bg">
+      <div class="loader-bar-fill" id="loaderBarFill"></div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header: Logo at top-left -->
+    <header class="top-header">
+      <div class="brand-left">
+        <div class="brand-logo" id="headerBrandLogo">MPH</div>
+        <div class="brand-info">
+          <h1 id="headerBrandTitle">MAZED PANEL HOUSE</h1>
+          <p id="headerBrandSubtitle">100% VERIFIED GAMING SAFE PANEL</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn-login" id="loginOpenBtn">Gmail / Google Login</button>
+        <div class="user-pill" id="userPill">
+          <span id="userDisplay">User</span>
+          <button type="button" id="logoutBtn" style="background:none;border:none;color:#fda4af;font-weight:800;cursor:pointer;">Exit</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Notice Board directly above Slider with NOTICE on left corner -->
+    <div class="top-notice-board">
+      <span class="notice-tag-left">NOTICE</span>
+      <div class="notice-marquee" id="topNoticeText">WELCOME TO MAZED PANEL HOUSE • INSTANT DELIVERY</div>
+    </div>
+
+    <!-- Store Closed Alert -->
+    <div class="store-closed-banner" id="storeClosedBanner">
+      <h3>STORE CURRENTLY CLOSED</h3>
+      <p id="storeClosedReason">Store is currently closed by admin. Please check back soon.</p>
+    </div>
+
+    <!-- Home Page View -->
+    <div id="homeView">
+      <!-- Unlimited Slider Banner -->
+      <section class="slider-section">
+        <div class="slider-box" id="sliderBox"></div>
+      </section>
+
+      <!-- Categories -->
+      <nav class="category-bar" id="categoryBar" aria-label="Categories"></nav>
+
+      <!-- 2-Column Mobile / 3-Column Desktop Product Cards -->
+      <main class="storefront-grid" id="productList"></main>
+
+      <!-- Bottom Sections: Confirmed Orders, Important Notice Box, Social Channels -->
+      <section class="bottom-feed-section">
+        <div class="section-card">
+          <h3>Confirmed Orders</h3>
+          <div id="publicConfirmedOrders">
+            <p style="color:#94a3b8;font-size:12px;">No confirmed orders yet.</p>
+          </div>
+        </div>
+
+        <div class="important-notice-card" id="importantNoticeCard">
+          <h3>Important Notice</h3>
+          <p id="importantNoticeText">Always verify payment number before sending money. Need help? Tap Support.</p>
+        </div>
+
+        <div class="section-card" id="bottomSocialSection">
+          <h3>Official Channels &amp; Community</h3>
+          <div class="social-grid" id="bottomSocialLinks"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Profile Page View -->
+    <section class="profile-view" id="profileView">
+      <div class="section-card">
+        <div class="profile-header-box">
+          <div class="profile-avatar" id="profileAvatarBox">U</div>
+          <div>
+            <h2 id="profileNameHeading" style="font-size:18px;font-weight:900;">Guest User</h2>
+            <p id="profileEmailHeading" style="font-size:12px;color:#cbd5e1;">Sign in with Gmail / Google to order</p>
+          </div>
+        </div>
+
+        <div id="profileEditSection" style="display:none;">
+          <form id="profileUpdateForm">
+            <div class="form-group">
+              <label for="editUsernameInput">Edit Username</label>
+              <input type="text" id="editUsernameInput" required placeholder="Enter new username" />
+            </div>
+            <div class="form-group">
+              <label for="editProfilePhotoFile">Change Profile Photo (Upload)</label>
+              <input type="file" id="editProfilePhotoFile" accept="image/*" />
+            </div>
+            <div class="form-group">
+              <label for="editProfilePhotoUrl">Or Profile Photo URL</label>
+              <input type="text" id="editProfilePhotoUrl" placeholder="https://..." />
+            </div>
+            <button type="submit" class="btn-primary">Save Profile</button>
+          </form>
+        </div>
+
+        <div id="profileLoginPrompt">
+          <button type="button" class="btn-primary" id="profileSignInBtn">Register / Login with Gmail or Google</button>
+        </div>
+      </div>
+
+      <div class="section-card" style="margin-top:14px;">
+        <h3>My Orders &amp; Keys</h3>
+        <div id="myOrdersContainer">
+          <p style="color:#94a3b8;font-size:12px;">No orders yet.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Floating Support Button slightly above Bottom-Right Profile -->
+    <button type="button" class="floating-support" id="supportBtn">Support</button>
+
+    <!-- Bottom Navigation: Home (bottom-left) & Profile (bottom-right) -->
+    <footer class="bottom-nav">
+      <button type="button" class="nav-item active" id="navHome">
+        <span class="nav-icon">&#8962;</span>
+        <span>Home</span>
+      </button>
+      <button type="button" class="nav-item" id="navProfile">
+        <span class="nav-icon">&#128100;</span>
+        <span>Profile</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- Welcome Popup Notice Board (appears after 5s blur loader finishes) -->
+  <div class="modal-backdrop" id="welcomePopupModal">
+    <div class="glass-modal">
+      <div class="modal-header">
+        <h3>Notice Board</h3>
+        <button type="button" class="close-btn" id="welcomePopupClose">&times;</button>
+      </div>
+      <p id="popupNoticeMessage" style="font-size:13px;line-height:1.55;color:#f8fafc;white-space:pre-line;margin-bottom:14px;"></p>
+      <div class="social-grid" id="popupSocialLinks" style="margin-bottom:14px;"></div>
+      <button type="button" class="btn-primary" id="welcomePopupOkBtn">Continue to Store</button>
+    </div>
+  </div>
+
+  <!-- Gmail / Google Registration & Login Modal -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="glass-modal">
+      <div class="modal-header">
+        <h3>Gmail / Google Registration</h3>
+        <button type="button" class="close-btn" id="authCloseBtn">&times;</button>
+      </div>
+      <button type="button" class="btn-primary" id="googleSignInBtn" style="margin-bottom:12px;background:linear-gradient(90deg,#ea4335,#f59e0b);">
+        Continue with Google
+      </button>
+      <form id="gmailAuthForm">
+        <div class="form-group">
+          <label for="regUsername">Username</label>
+          <input type="text" id="regUsername" required placeholder="Choose your username" />
+        </div>
+        <div class="form-group">
+          <label for="regGmail">Gmail Address</label>
+          <input type="email" id="regGmail" required placeholder="yourname@gmail.com" />
+        </div>
+        <div class="form-group">
+          <label for="regPass">Password</label>
+          <input type="password" id="regPass" required minlength="6" placeholder="Minimum 6 characters" />
+        </div>
+        <button type="submit" class="btn-primary">Register / Sign In with Gmail</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- View Package / Buy Now & Payment Modal -->
+  <div class="modal-backdrop" id="packageModal">
+    <div class="glass-modal">
+      <div class="modal-header">
+        <h3 id="pkgModalTitle">Select Package</h3>
+        <button type="button" class="close-btn" id="pkgCloseBtn">&times;</button>
+      </div>
+
+      <!-- Step 1: Select Package Option & Price -->
+      <div id="pkgStep1">
+        <p style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">Choose your desired package option:</p>
+        <div class="pkg-option-list" id="pkgOptionList"></div>
+      </div>
+
+      <!-- Step 2: Payment Method & TrxID -->
+      <form id="orderForm" style="display:none;">
+        <div class="payment-box" id="selectedPkgSummary" style="border-color:#f59e0b;"></div>
+
+        <div class="form-group">
+          <label for="paymentMethod">Select Payment Method</label>
+          <select id="paymentMethod"></select>
+        </div>
+
+        <div class="payment-box">
+          <div id="paymentNumberText">Send Money Number: Click "Click Here" to show</div>
+          <button type="button" class="reveal-btn" id="revealNumberBtn">Click Here</button>
+        </div>
+
+        <div class="form-group">
+          <label for="customerSenderNumber">Your Sender Number (যে নাম্বার থেকে টাকা পাঠিয়েছেন)</label>
+          <input type="tel" id="customerSenderNumber" required placeholder="01XXXXXXXXX" />
+        </div>
+
+        <div class="form-group">
+          <label for="trxId">Transaction ID (TrxID)</label>
+          <input type="text" id="trxId" required placeholder="Enter TrxID" />
+        </div>
+
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-primary" id="backToPkgBtn" style="background:rgba(255,255,255,0.14);width:38%;">Back</button>
+          <button type="submit" class="btn-primary" style="width:62%;">Confirm Now</button>
+        </div>
+      </form>
+
+      <!-- Step 3: Post-Confirm Telegram & WhatsApp Support -->
+      <div id="pkgStep3" style="display:none;">
+        <div class="payment-box" style="border-color:#34d399;">
+          <strong style="color:#6ee7b7;">Order Confirmed!</strong>
+          <p id="confirmedOrderDetails" style="margin-top:6px;"></p>
+        </div>
+        <p style="font-size:12px;color:#e2e8f0;margin-bottom:8px;">Contact Admin on Telegram or WhatsApp to receive your panel &amp; setup:</p>
+        <div class="support-links-box" id="postConfirmLinks"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Support Modal -->
+  <div class="modal-backdrop" id="supportModal">
+    <div class="glass-modal">
+      <div class="modal-header">
+        <h3>Official Support</h3>
+        <button type="button" class="close-btn" id="supportCloseBtn">&times;</button>
+      </div>
+      <p style="font-size:13px;color:#e2e8f0;margin-bottom:10px;">Select Telegram or WhatsApp for direct support:</p>
+      <div class="support-links-box" id="supportModalLinks"></div>
+    </div>
+  </div>
+
+  <!-- Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDqzL-6MtvpthQJIDesIasukPrDxjyAcJw",
+      authDomain: "mazed-panel-house.firebaseapp.com",
+      databaseURL: "https://mazed-panel-house-default-rtdb.firebaseio.com",
+      projectId: "mazed-panel-house",
+      storageBucket: "mazed-panel-house.firebasestorage.app",
+      messagingSenderId: "330997308435",
+      appId: "1:330997308435:web:c5e78c62ddc5acf7a8b3e6",
+      measurementId: "G-8PKDHT118T"
+    };
+
+    if (window.firebase && firebase.apps && firebase.apps.length === 0) {
+      firebase.initializeApp(firebaseConfig);
+    }
+
+    const db = firebase.database();
+    const auth = firebase.auth();
+
+    // Support Reseller URL parameter (?reseller=username)
+    const urlParams = new URLSearchParams(window.location.search);
+    const resellerSlug = (urlParams.get("reseller") || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+
+    const DEFAULT_SETTINGS = {
+      brandName: "MAZED PANEL HOUSE",
+      brandSubtitle: "100% VERIFIED GAMING SAFE PANEL",
+      logoUrl: "",
+      topNotice: "WELCOME TO MAZED PANEL HOUSE • INSTANT DELIVERY",
+      popupNotice: "Welcome to MAZED PANEL HOUSE! Join our official channels for updates & instant support.",
+      importantNotice: "Always check our active payment number before sending money. Contact Support right after confirming your order.",
+      storeMode: "auto", // "auto" | "open" | "closed"
+      openTime: "09:00",
+      closeTime: "00:00",
+      payments: {
+        Nagad: { enabled: true, number: "01XXXXXXXXX" },
+        bKash: { enabled: true, number: "01XXXXXXXXX" },
+        Rocket: { enabled: true, number: "01YYYYYYYYY" },
+        Upay: { enabled: false, number: "" },
+        Binance: { enabled: false, number: "" }
+      },
+      supportTelegram: "https://t.me/mazedpanelhouse",
+      supportWhatsapp: "https://wa.me/8801000000000",
+      sliders: [
+        {
+          id: "slide-1",
+          title: "Welcome to MAZED PANEL HOUSE",
+          subtitle: "100% Verified Gaming Safe Panels & Guild Glory Bots",
+          imageUrl: "",
+          videoUrl: ""
+        }
+      ],
+      socials: [
+        { id: "soc-1", platform: "Telegram", label: "Telegram Channel", url: "https://t.me/mazedpanelhouse", location: "both" },
+        { id: "soc-2", platform: "YouTube", label: "YouTube Channel", url: "https://youtube.com", location: "both" }
+      ]
+    };
+
+    let state = {
+      settings: { ...DEFAULT_SETTINGS },
+      products: [],
+      orders: [],
+      resellerData: null,
+      activeCategory: "ALL",
+      currentUser: null,
+      selectedProduct: null,
+      selectedOption: null,
+      slideIndex: 0
+    };
+
+    // 5-Second Blur Loader (1 to 100)
+    function startFiveSecondLoader() {
+      const loader = document.getElementById("blurLoader");
+      const pctEl = document.getElementById("loaderPercent");
+      const barEl = document.getElementById("loaderBarFill");
+      let count = 1;
+      const interval = setInterval(() => {
+        count += 1;
+        if (count > 100) count = 100;
+        pctEl.textContent = count + "%";
+        barEl.style.width = count + "%";
+        if (count >= 100) {
+          clearInterval(interval);
+          setTimeout(() => {
+            loader.classList.add("hidden");
+            openWelcomePopup();
+          }, 150);
+        }
+      }, 48); // ~4.8 - 5.0 seconds total
+    }
+
+    function openWelcomePopup() {
+      const s = state.settings;
+      document.getElementById("popupNoticeMessage").textContent = s.popupNotice || DEFAULT_SETTINGS.popupNotice;
+      const popupSocials = (s.socials || []).filter((x) => x.location === "popup" || x.location === "both");
+      document.getElementById("popupSocialLinks").innerHTML = popupSocials
+        .map((x) => `<a class="social-chip" href="${escapeHtml(x.url)}" target="_blank" rel="noopener">${escapeHtml(x.platform)}: ${escapeHtml(x.label)}</a>`)
+        .join("");
+      document.getElementById("welcomePopupModal").classList.add("open");
+    }
+
+    document.getElementById("welcomePopupClose").addEventListener("click", () => {
+      document.getElementById("welcomePopupModal").classList.remove("open");
+    });
+    document.getElementById("welcomePopupOkBtn").addEventListener("click", () => {
+      document.getElementById("welcomePopupModal").classList.remove("open");
+    });
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function isStoreOpenNow() {
+      const s = state.settings;
+      if (s.storeMode === "open") return true;
+      if (s.storeMode === "closed") return false;
+
+      // Auto schedule check (HH:MM)
+      const now = new Date();
+      const curMins = now.getHours() * 60 + now.getMinutes();
+      const [oh, om] = String(s.openTime || "09:00").split(":").map(Number);
+      const [ch, cm] = String(s.closeTime || "00:00").split(":").map(Number);
+      const openMins = (oh || 0) * 60 + (om || 0);
+      const closeMins = (ch || 0) * 60 + (cm || 0);
+
+      if (openMins === closeMins) return true;
+      if (openMins < closeMins) {
+        return curMins >= openMins && curMins < closeMins;
+      } else {
+        // Overnight schedule (e.g., 09:00 open to 00:00 / 24:00 close)
+        return curMins >= openMins || curMins < closeMins;
+      }
+    }
+
+    function applySettingsUI() {
+      const s = state.settings;
+      const r = state.resellerData;
+      const displayBrand = r && r.storeTitle ? r.storeTitle : s.brandName;
+
+      document.getElementById("headerBrandTitle").textContent = displayBrand;
+      document.getElementById("loaderStoreTitle").textContent = displayBrand;
+      document.getElementById("headerBrandSubtitle").textContent = s.brandSubtitle;
+      document.getElementById("topNoticeText").textContent = s.topNotice;
+      document.getElementById("importantNoticeText").textContent = s.importantNotice;
+
+      const logoHtml = s.logoUrl ? `<img src="${escapeHtml(s.logoUrl)}" alt="Logo" />` : "MPH";
+      document.getElementById("headerBrandLogo").innerHTML = logoHtml;
+      document.getElementById("loaderLogoWrap").innerHTML = logoHtml;
+
+      // Store open/closed check
+      const open = isStoreOpenNow();
+      const closedBanner = document.getElementById("storeClosedBanner");
+      if (!open) {
+        closedBanner.style.display = "block";
+        document.getElementById("storeClosedReason").textContent =
+          s.storeMode === "auto"
+            ? `Store operates daily from ${s.openTime} to ${s.closeTime}.`
+            : "Store is manually closed by admin right now.";
+      } else {
+        closedBanner.style.display = "none";
+      }
+
+      // Bottom Social Channels (only what admin added for bottom/both)
+      const bottomSocials = (s.socials || []).filter((x) => x.location === "bottom" || x.location === "both");
+      const bottomSec = document.getElementById("bottomSocialSection");
+      if (bottomSocials.length === 0) {
+        bottomSec.style.display = "none";
+      } else {
+        bottomSec.style.display = "block";
+        document.getElementById("bottomSocialLinks").innerHTML = bottomSocials
+          .map((x) => `<a class="social-chip" href="${escapeHtml(x.url)}" target="_blank" rel="noopener">${escapeHtml(x.platform)}: ${escapeHtml(x.label)}</a>`)
+          .join("");
+      }
+
+      renderSlider();
+    }
+
+    function renderSlider() {
+      const sliders = Array.isArray(state.settings.sliders) && state.settings.sliders.length
+        ? state.settings.sliders
+        : DEFAULT_SETTINGS.sliders;
+
+      if (state.slideIndex >= sliders.length) state.slideIndex = 0;
+      const box = document.getElementById("sliderBox");
+
+      const slidesHtml = sliders
+        .map((sl, idx) => {
+          const activeClass = idx === state.slideIndex ? "active" : "";
+          const imgTag = sl.imageUrl
+            ? `<img src="${escapeHtml(sl.imageUrl)}" alt="${escapeHtml(sl.title)}" />`
+            : `<div style="height:175px;background:linear-gradient(135deg,#4c1d95,#be185d);"></div>`;
+          const videoBadge = sl.videoUrl ? `<span class="slide-video-pill">&#9654; Watch Setup / Demo Video</span>` : "";
+
+          return `
+            <div class="slide-item ${activeClass}" data-video="${escapeHtml(sl.videoUrl || "")}">
+              ${imgTag}
+              <div class="slide-overlay">
+                <h2>${escapeHtml(sl.title || "MAZED PANEL HOUSE")}</h2>
+                ${sl.subtitle ? `<p>${escapeHtml(sl.subtitle)}</p>` : ""}
+                ${videoBadge}
+              </div>
+            </div>`;
+        })
+        .join("");
+
+      const dotsHtml =
+        sliders.length > 1
+          ? `<div class="slider-dots">${sliders
+              .map((_, idx) => `<button type="button" class="slider-dot ${idx === state.slideIndex ? "active" : ""}" data-idx="${idx}"></button>`)
+              .join("")}</div>`
+          : "";
+
+      box.innerHTML = slidesHtml + dotsHtml;
+
+      box.querySelectorAll(".slide-item").forEach((el) => {
+        el.addEventListener("click", () => {
+          const vUrl = el.dataset.video;
+          if (vUrl) window.open(vUrl, "_blank", "noopener");
+        });
+      });
+
+      box.querySelectorAll(".slider-dot").forEach((dot) => {
+        dot.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.slideIndex = Number(dot.dataset.idx);
+          renderSlider();
+        });
+      });
+    }
+
+    setInterval(() => {
+      const sliders = state.settings.sliders || [];
+      if (sliders.length > 1) {
+        state.slideIndex = (state.slideIndex + 1) % sliders.length;
+        renderSlider();
+      }
+    }, 4500);
+
+    function getActiveProducts() {
+      if (resellerSlug && state.resellerData && Array.isArray(state.resellerData.products)) {
+        return state.resellerData.products;
+      }
+      return state.products;
+    }
+
+    function renderCategories(products) {
+      const bar = document.getElementById("categoryBar");
+      const baseCats = ["ALL", "ROOT PANEL", "NON ROOT PANEL", "PC PANEL", "GUILD GLORY BOT"];
+      const dynamicCats = products.map((p) => String(p.category || "GENERAL").trim().toUpperCase());
+      const allCats = Array.from(new Set([...baseCats, ...dynamicCats]));
+
+      if (!allCats.includes(state.activeCategory)) state.activeCategory = "ALL";
+
+      bar.innerHTML = allCats
+        .map((c) => `<button type="button" class="cat-pill ${state.activeCategory === c ? "active" : ""}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`)
+        .join("");
+
+      bar.querySelectorAll(".cat-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeCategory = btn.dataset.cat;
+          renderProducts();
+        });
+      });
+    }
+
+    function getMinPriceLabel(product) {
+      const opts = Array.isArray(product.options) ? product.options : [];
+      if (!opts.length) return product.price ? `${product.price} BDT` : "View Packages";
+      const nums = opts.map((o) => Number(o.price)).filter((n) => !isNaN(n) && n > 0);
+      if (nums.length) {
+        const min = Math.min(...nums);
+        const max = Math.max(...nums);
+        return min === max ? `${min} BDT` : `${min} - ${max} BDT`;
+      }
+      return `${opts[0].price} BDT`;
+    }
+
+    function renderProducts() {
+      const products = getActiveProducts();
+      renderCategories(products);
+      const grid = document.getElementById("productList");
+      const storeOpen = isStoreOpenNow();
+
+      const filtered =
+        state.activeCategory === "ALL"
+          ? products
+          : products.filter((p) => String(p.category || "GENERAL").trim().toUpperCase() === state.activeCategory);
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="product-card" style="grid-column:1/-1;"><h3>No panels in ${escapeHtml(state.activeCategory)}</h3><p class="desc">Panels added from Admin Panel will appear here automatically.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((p) => {
+          const isMaint = String(p.status || "").toUpperCase() === "MAINTENANCE";
+          const disabled = isMaint || !storeOpen;
+          const imgHtml = p.imageUrl
+            ? `<img class="card-thumb" src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.name)}" loading="lazy" />`
+            : "";
+          const maintNoticeHtml = isMaint
+            ? `<div style="margin-top:7px;padding:7px 9px;border-radius:9px;background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.45);color:#fde68a;font-size:11px;font-weight:700;line-height:1.4;">প্যানেলটা বর্তমানে আপডেটে গেছে পরবর্তী আপডেটের জন্য অপেক্ষা করুন।</div>`
+            : "";
+
+          return `
+            <article class="product-card">
+              <div>
+                ${imgHtml}
+                <div class="card-top-row">
+                  <span class="badge">${escapeHtml(p.category || "PANEL")}</span>
+                  <span class="status-badge ${isMaint ? "maint" : ""}">${isMaint ? "MAINTENANCE" : "ACTIVE"}</span>
+                </div>
+                <h3>${escapeHtml(p.name)}</h3>
+                <p class="desc">${escapeHtml(p.desc || "Verified gaming panel")}</p>
+                ${maintNoticeHtml}
+              </div>
+              <div>
+                <div class="price">${escapeHtml(getMinPriceLabel(p))}</div>
+                <button type="button" class="btn-primary view-pkg-btn" data-id="${escapeHtml(p.id)}" ${disabled ? "disabled" : ""}>
+                  ${!storeOpen ? "Store Closed" : isMaint ? "Update Going On" : "View Package"}
+                </button>
+              </div>
+            </article>`;
+        })
+        .join("");
+
+      grid.querySelectorAll(".view-pkg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const prod = products.find((x) => x.id === btn.dataset.id);
+          if (!prod) return;
+          openPackageModal(prod);
+        });
+      });
+    }
+
+    function openPackageModal(product) {
+      if (!isStoreOpenNow()) {
+        alert("Store is currently closed.");
+        return;
+      }
+      if (String(product.status || "").toUpperCase() === "MAINTENANCE") {
+        alert("প্যানেলটা বর্তমানে আপডেটে গেছে পরবর্তী আপডেটের জন্য অপেক্ষা করুন।");
+        return;
+      }
+      // Require Gmail / Google registration before buying
+      if (!state.currentUser) {
+        document.getElementById("authModal").classList.add("open");
+        return;
+      }
+
+      state.selectedProduct = product;
+      state.selectedOption = null;
+
+      document.getElementById("pkgModalTitle").textContent = product.name;
+      document.getElementById("pkgStep1").style.display = "block";
+      document.getElementById("orderForm").style.display = "none";
+      document.getElementById("pkgStep3").style.display = "none";
+
+      const opts = Array.isArray(product.options) && product.options.length
+        ? product.options
+        : [{ label: "Standard Package", price: product.price || "100" }];
+
+      const listEl = document.getElementById("pkgOptionList");
+      listEl.innerHTML = opts
+        .map(
+          (o, idx) => `
+          <button type="button" class="pkg-option-btn" data-idx="${idx}">
+            <span>${escapeHtml(o.label)}</span>
+            <span style="color:#fbbf24;">${escapeHtml(o.price)} BDT &rarr;</span>
+          </button>`
+        )
+        .join("");
+
+      listEl.querySelectorAll(".pkg-option-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const chosen = opts[Number(btn.dataset.idx)];
+          state.selectedOption = chosen;
+          showPaymentStep();
+        });
+      });
+
+      document.getElementById("packageModal").classList.add("open");
+    }
+
+    function showPaymentStep() {
+      const p = state.selectedProduct;
+      const o = state.selectedOption;
+      if (!p || !o) return;
+
+      document.getElementById("pkgStep1").style.display = "none";
+      document.getElementById("orderForm").style.display = "block";
+      document.getElementById("pkgStep3").style.display = "none";
+
+      document.getElementById("selectedPkgSummary").innerHTML =
+        `<strong>Selected:</strong> ${escapeHtml(p.name)} — <span style="color:#fbbf24;">${escapeHtml(o.label)} (${escapeHtml(o.price)} BDT)</span>`;
+
+      // Populate only enabled payment methods from Admin settings
+      const payments = state.settings.payments || DEFAULT_SETTINGS.payments;
+      const sel = document.getElementById("paymentMethod");
+      const enabledMethods = Object.keys(payments).filter((k) => payments[k] && payments[k].enabled);
+
+      sel.innerHTML = enabledMethods.length
+        ? enabledMethods.map((m) => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("")
+        : `<option value="">No payment method enabled</option>`;
+
+      document.getElementById("paymentNumberText").textContent = 'Send Money Number: Click "Click Here" to show';
+    }
+
+    document.getElementById("backToPkgBtn").addEventListener("click", () => {
+      document.getElementById("pkgStep1").style.display = "block";
+      document.getElementById("orderForm").style.display = "none";
+    });
+
+    document.getElementById("pkgCloseBtn").addEventListener("click", () => {
+      document.getElementById("packageModal").classList.remove("open");
+    });
+
+    document.getElementById("paymentMethod").addEventListener("change", () => {
+      document.getElementById("paymentNumberText").textContent = 'Send Money Number: Click "Click Here" to show';
+    });
+
+    document.getElementById("revealNumberBtn").addEventListener("click", () => {
+      const method = document.getElementById("paymentMethod").value;
+      const payments = state.settings.payments || {};
+      const info = payments[method];
+      const num = info && info.number ? info.number : "Not configured";
+      document.getElementById("paymentNumberText").textContent = `${method} Number / ID: ${num}`;
+    });
+
+    function buildSupportLinksHtml() {
+      const r = state.resellerData;
+      const tg = (r && r.telegram) || state.settings.supportTelegram || "";
+      const wa = (r && r.whatsapp) || state.settings.supportWhatsapp || "";
+      let html = "";
+      if (tg) {
+        const tgUrl = tg.startsWith("http") ? tg : `https://t.me/${tg.replace(/^@/, "")}`;
+        html += `<a class="support-link-btn" href="${escapeHtml(tgUrl)}" target="_blank" rel="noopener">Telegram: ${escapeHtml(tg)}</a>`;
+      }
+      if (wa) {
+        const waUrl = wa.startsWith("http") ? wa : `https://wa.me/${wa.replace(/[^0-9]/g, "")}`;
+        html += `<a class="support-link-btn wa" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener">WhatsApp: ${escapeHtml(wa)}</a>`;
+      }
+      return html || `<p style="font-size:12px;color:#94a3b8;">Support links will appear once set in Admin Panel.</p>`;
+    }
+
+    document.getElementById("orderForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.currentUser || !state.selectedProduct || !state.selectedOption) return;
+
+      const method = document.getElementById("paymentMethod").value;
+      const senderNumber = document.getElementById("customerSenderNumber").value.trim();
+      const trxId = document.getElementById("trxId").value.trim();
+      if (!method || !senderNumber || !trxId) return;
+
+      const orderId = "ORD-" + Date.now().toString(36).toUpperCase();
+      const orderObj = {
+        id: orderId,
+        uid: state.currentUser.uid,
+        username: state.currentUser.displayName || state.currentUser.email,
+        email: state.currentUser.email,
+        productName: state.selectedProduct.name,
+        packageLabel: state.selectedOption.label,
+        price: state.selectedOption.price,
+        method,
+        senderNumber,
+        trxId,
+        reseller: resellerSlug || "main",
+        status: "CONFIRMED",
+        createdAt: new Date().toISOString()
+      };
+
+      await db.ref("mph_v2/orders/" + orderId).set(orderObj);
+
+      document.getElementById("customerSenderNumber").value = "";
+      document.getElementById("trxId").value = "";
+
+      document.getElementById("orderForm").style.display = "none";
+      document.getElementById("pkgStep3").style.display = "block";
+      document.getElementById("confirmedOrderDetails").innerHTML =
+        `Package: <strong>${escapeHtml(orderObj.productName)} (${escapeHtml(orderObj.packageLabel)})</strong><br/>` +
+        `Amount: <strong>${escapeHtml(orderObj.price)} BDT</strong> via ${escapeHtml(method)}<br/>` +
+        `Sender: <code>${escapeHtml(senderNumber)}</code> | TrxID: <code>${escapeHtml(trxId)}</code>`;
+      document.getElementById("postConfirmLinks").innerHTML = buildSupportLinksHtml();
+    });
+
+    // Support Modal
+    document.getElementById("supportBtn").addEventListener("click", () => {
+      document.getElementById("supportModalLinks").innerHTML = buildSupportLinksHtml();
+      document.getElementById("supportModal").classList.add("open");
+    });
+    document.getElementById("supportCloseBtn").addEventListener("click", () => {
+      document.getElementById("supportModal").classList.remove("open");
+    });
+
+    // Gmail / Google Authentication
+    document.getElementById("loginOpenBtn").addEventListener("click", () => {
+      document.getElementById("authModal").classList.add("open");
+    });
+    document.getElementById("profileSignInBtn").addEventListener("click", () => {
+      document.getElementById("authModal").classList.add("open");
+    });
+    document.getElementById("authCloseBtn").addEventListener("click", () => {
+      document.getElementById("authModal").classList.remove("open");
+    });
+
+    document.getElementById("googleSignInBtn").addEventListener("click", async () => {
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        await auth.signInWithPopup(provider);
+        document.getElementById("authModal").classList.remove("open");
+      } catch (err) {
+        alert("Google sign-in message: " + err.message);
+      }
+    });
+
+    document.getElementById("gmailAuthForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("regUsername").value.trim();
+      const email = document.getElementById("regGmail").value.trim();
+      const pass = document.getElementById("regPass").value;
+      if (!email.toLowerCase().endsWith("@gmail.com")) {
+        alert("Please enter a valid @gmail.com address.");
+        return;
+      }
+      try {
+        const cred = await auth.createUserWithEmailAndPassword(email, pass);
+        if (cred.user && username) {
+          await cred.user.updateProfile({ displayName: username });
+          await db.ref("mph_v2/users/" + cred.user.uid).set({
+            username,
+            email,
+            photoUrl: ""
+          });
+        }
+        document.getElementById("authModal").classList.remove("open");
+      } catch (err) {
+        if (err.code === "auth/email-already-in-use") {
+          try {
+            await auth.signInWithEmailAndPassword(email, pass);
+            document.getElementById("authModal").classList.remove("open");
+          } catch (signInErr) {
+            alert(signInErr.message);
+          }
+        } else {
+          alert(err.message);
+        }
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => auth.signOut());
+
+    auth.onAuthStateChanged(async (user) => {
+      state.currentUser = user;
+      const loginBtn = document.getElementById("loginOpenBtn");
+      const userPill = document.getElementById("userPill");
+      const editSec = document.getElementById("profileEditSection");
+      const promptSec = document.getElementById("profileLoginPrompt");
+
+      if (user) {
+        const snap = await db.ref("mph_v2/users/" + user.uid).once("value");
+        const profileData = snap.val() || {};
+        const name = profileData.username || user.displayName || user.email.split("@")[0];
+        const photo = profileData.photoUrl || user.photoURL || "";
+
+        loginBtn.style.display = "none";
+        userPill.style.display = "flex";
+        document.getElementById("userDisplay").textContent = name;
+
+        document.getElementById("profileNameHeading").textContent = name;
+        document.getElementById("profileEmailHeading").textContent = user.email;
+        document.getElementById("editUsernameInput").value = name;
+        document.getElementById("editProfilePhotoUrl").value = photo;
+
+        const avatarBox = document.getElementById("profileAvatarBox");
+        avatarBox.innerHTML = photo ? `<img src="${escapeHtml(photo)}" alt="Avatar" />` : escapeHtml(name.charAt(0).toUpperCase());
+
+        editSec.style.display = "block";
+        promptSec.style.display = "none";
+      } else {
+        loginBtn.style.display = "inline-block";
+        userPill.style.display = "none";
+        document.getElementById("profileNameHeading").textContent = "Guest User";
+        document.getElementById("profileEmailHeading").textContent = "Register with Gmail / Google to buy panels";
+        document.getElementById("profileAvatarBox").textContent = "U";
+        editSec.style.display = "none";
+        promptSec.style.display = "block";
+      }
+      renderOrdersLists();
+    });
+
+    // Compress uploaded profile photo
+    function compressImageFile(file, maxW = 300, q = 0.75) {
+      return new Promise((resolve) => {
+        if (!file) return resolve("");
+        const r = new FileReader();
+        r.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement("canvas");
+            let w = img.width, h = img.height;
+            if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+            c.width = w; c.height = h;
+            c.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL("image/jpeg", q));
+          };
+          img.onerror = () => resolve("");
+          img.src = String(ev.target.result || "");
+        };
+        r.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("profileUpdateForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.currentUser) return;
+      const newName = document.getElementById("editUsernameInput").value.trim();
+      const fileInput = document.getElementById("editProfilePhotoFile");
+      let photoUrl = document.getElementById("editProfilePhotoUrl").value.trim();
+
+      if (fileInput.files && fileInput.files[0]) {
+        photoUrl = await compressImageFile(fileInput.files[0]);
+      }
+
+      await state.currentUser.updateProfile({ displayName: newName });
+      await db.ref("mph_v2/users/" + state.currentUser.uid).set({
+        username: newName,
+        email: state.currentUser.email,
+        photoUrl
+      });
+
+      document.getElementById("userDisplay").textContent = newName;
+      document.getElementById("profileNameHeading").textContent = newName;
+      const avatarBox = document.getElementById("profileAvatarBox");
+      avatarBox.innerHTML = photoUrl ? `<img src="${escapeHtml(photoUrl)}" alt="Avatar" />` : escapeHtml(newName.charAt(0).toUpperCase());
+      alert("Profile updated!");
+    });
+
+    function renderOrdersLists() {
+      // Public Confirmed Orders at bottom of Storefront
+      const pubEl = document.getElementById("publicConfirmedOrders");
+      const allOrders = [...state.orders].sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+      if (!allOrders.length) {
+        pubEl.innerHTML = '<p style="color:#94a3b8;font-size:12px;">No confirmed orders yet.</p>';
+      } else {
+        pubEl.innerHTML = allOrders
+          .slice(0, 15)
+          .map(
+            (o) => `
+            <div class="live-order-row">
+              <div>
+                <strong>${escapeHtml(o.username || "Customer")}</strong> purchased <strong>${escapeHtml(o.productName)}</strong> (${escapeHtml(o.packageLabel)})
+              </div>
+              <span class="status-badge">CONFIRMED</span>
+            </div>`
+          )
+          .join("");
+      }
+
+      // Personal Orders in Profile Page
+      const myEl = document.getElementById("myOrdersContainer");
+      if (!state.currentUser) {
+        myEl.innerHTML = '<p style="color:#94a3b8;font-size:12px;">Login to view your personal orders.</p>';
+        return;
+      }
+      const mine = allOrders.filter((o) => o.uid === state.currentUser.uid);
+      if (!mine.length) {
+        myEl.innerHTML = '<p style="color:#94a3b8;font-size:12px;">You have not placed any orders yet.</p>';
+        return;
+      }
+      myEl.innerHTML = mine
+        .map(
+          (o) => `
+          <div class="live-order-row" style="flex-direction:column;align-items:flex-start;">
+            <div><strong>${escapeHtml(o.productName)}</strong> — ${escapeHtml(o.packageLabel)} (${escapeHtml(o.price)} BDT)</div>
+            <div style="color:#cbd5e1;">${escapeHtml(o.method)} | Sender: <code>${escapeHtml(o.senderNumber)}</code> | TrxID: <code>${escapeHtml(o.trxId)}</code></div>
+          </div>`
+        )
+        .join("");
+    }
+
+    // Bottom Nav Switching (Home vs Profile)
+    const navHome = document.getElementById("navHome");
+    const navProfile = document.getElementById("navProfile");
+    const homeView = document.getElementById("homeView");
+    const profileView = document.getElementById("profileView");
+
+    navHome.addEventListener("click", () => {
+      navHome.classList.add("active");
+      navProfile.classList.remove("active");
+      homeView.style.display = "block";
+      profileView.style.display = "none";
+    });
+
+    navProfile.addEventListener("click", () => {
+      navProfile.classList.add("active");
+      navHome.classList.remove("active");
+      homeView.style.display = "none";
+      profileView.style.display = "block";
+      renderOrdersLists();
+    });
+
+    // Firebase Realtime Listeners
+    db.ref("mph_v2/settings").on("value", (snap) => {
+      const val = snap.val();
+      if (val) {
+        state.settings = { ...DEFAULT_SETTINGS, ...val };
+        state.settings.payments = { ...DEFAULT_SETTINGS.payments, ...(val.payments || {}) };
+      }
+      applySettingsUI();
+      renderProducts();
+    });
+
+    db.ref("mph_v2/products").on("value", (snap) => {
+      const val = snap.val();
+      state.products = val ? Object.values(val) : [];
+      renderProducts();
+    });
+
+    db.ref("mph_v2/orders").on("value", (snap) => {
+      const val = snap.val();
+      state.orders = val ? Object.values(val) : [];
+      renderOrdersLists();
+    });
+
+    if (resellerSlug) {
+      db.ref("mph_v2/resellers/" + resellerSlug).on("value", (snap) => {
+        const val = snap.val();
+        if (val) {
+          state.resellerData = {
+            ...val,
+            products: val.products ? Object.values(val.products) : []
+          };
+          applySettingsUI();
+          renderProducts();
+        }
+      });
+    }
+
+    startFiveSecondLoader();
+  </script>
+</body>
+</html>
