@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — মাজেদ প্যানেল হাউস</title>
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --bg-card: rgba(15, 23, 42, 0.72);
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.18);
+      --danger: #f87171;
+      --success: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 80% 15%, #111c3a 0%, var(--bg-dark) 65%);
+      color: var(--text-main);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animated Background Bubbles */
+    .bubbles {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .bubble {
+      position: absolute;
+      bottom: -120px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(129, 140, 248, 0.24), rgba(56, 189, 248, 0.06));
+      border: 1px solid rgba(129, 140, 248, 0.2);
+      animation: rise linear infinite;
+    }
+
+    .bubble:nth-child(1) { width: 75px; height: 75px; left: 12%; animation-duration: 15s; }
+    .bubble:nth-child(2) { width: 110px; height: 110px; left: 32%; animation-duration: 20s; animation-delay: 2s; }
+    .bubble:nth-child(3) { width: 60px; height: 60px; left: 54%; animation-duration: 13s; animation-delay: 4s; }
+    .bubble:nth-child(4) { width: 95px; height: 95px; left: 76%; animation-duration: 18s; animation-delay: 1s; }
+    .bubble:nth-child(5) { width: 85px; height: 85px; left: 90%; animation-duration: 16s; animation-delay: 3s; }
+
+    @keyframes rise {
+      0% { transform: translateY(0); opacity: 0; }
+      15% { opacity: 0.65; }
+      85% { opacity: 0.45; }
+      100% { transform: translateY(-115vh); opacity: 0; }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 24px 18px 60px;
+    }
+
+    /* Transparent Login Container over Bubbles */
+    .login-screen {
+      min-height: 82vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(15, 23, 42, 0.35);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .login-card h2 {
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .login-card p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .dashboard {
+      display: none;
+    }
+
+    .dashboard.active {
+      display: block;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .panel h3 {
+      font-size: 1.08rem;
+      margin-bottom: 14px;
+      color: var(--accent);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.82);
+      color: var(--text-main);
+      font-size: 0.9rem;
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.85);
+      color: var(--text-main);
+      font-size: 0.86rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04101f;
+      font-weight: 700;
+      border: none;
+    }
+
+    .btn-danger {
+      border-color: rgba(248, 113, 113, 0.45);
+      color: var(--danger);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .status-unused { color: var(--success); font-weight: 600; }
+    .status-used { color: var(--text-muted); }
+
+    .msg-toast {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--success);
+    }
+  </style>
+</head>
+<body>
+  <div class="bubbles" aria-hidden="true">
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+  </div>
+
+  <div class="wrap">
+    <!-- Transparent Admin Login -->
+    <div class="login-screen" id="loginScreen">
+      <form class="login-card" onsubmit="handleAdminLogin(event)">
+        <h2>Admin Login</h2>
+        <p>মাজেদ প্যানেল হাউস কন্ট্রোল প্যানেল</p>
+        <div class="form-group">
+          <label for="adminUser">Username</label>
+          <input type="text" id="adminUser" value="admin" required />
+        </div>
+        <div class="form-group">
+          <label for="adminPass">Password</label>
+          <input type="password" id="adminPass" placeholder="পাসওয়ার্ড লিখুন" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">
+          Login to Dashboard
+        </button>
+        <div id="loginError" style="color:#f87171; font-size:0.84rem; margin-top:10px; text-align:center;"></div>
+      </form>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div class="dashboard" id="dashboard">
+      <div class="topbar">
+        <div>
+          <h2>মাজেদ প্যানেল হাউস — Admin Dashboard</h2>
+          <small style="color:var(--text-muted);">Keys, Packages, Nagad/Rocket Numbers & Orders</small>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a href="index.html" class="btn">View Storefront</a>
+          <button class="btn btn-danger" onclick="logoutAdmin()">Logout</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Payment & Auto-Delivery Settings -->
+        <div class="panel">
+          <h3>নগদ, রকেট ও অটো-ডেলিভারি সেটিংস</h3>
+          <div class="form-group">
+            <label for="nagadInput">নগদ (Nagad) নম্বর</label>
+            <input type="text" id="nagadInput" />
+          </div>
+          <div class="form-group">
+            <label for="rocketInput">রকেট (Rocket) নম্বর</label>
+            <input type="text" id="rocketInput" />
+          </div>
+          <div class="form-group">
+            <label for="deliverySecInput">অটো ডেলিভারি টাইম (৫–১০ সেকেন্ড)</label>
+            <input type="number" id="deliverySecInput" min="5" max="10" />
+          </div>
+          <button class="btn btn-primary" onclick="saveSettings()">সেটিংস সংরক্ষণ করুন</button>
+          <div class="msg-toast" id="settingsMsg"></div>
+        </div>
+
+        <!-- Add Package -->
+        <div class="panel">
+          <h3>নতুন প্যানেল / প্যাকেজ যোগ করুন</h3>
+          <div class="form-group">
+            <label for="prodName">প্যাকেজের নাম</label>
+            <input type="text" id="prodName" placeholder="যেমন: Karnel + KPm Combo" />
+          </div>
+          <div class="form-group">
+            <label for="prodPrice">মূল্য (BDT)</label>
+            <input type="number" id="prodPrice" placeholder="550" />
+          </div>
+          <div class="form-group">
+            <label for="prodFileUrl">প্যানেল ফাইল ডাউনলোড লিংক</label>
+            <input type="text" id="prodFileUrl" placeholder="https://..." />
+          </div>
+          <div class="form-group">
+            <label for="prodVideoUrl">সেটআপ ভিডিও লিংক</label>
+            <input type="text" id="prodVideoUrl" placeholder="https://..." />
+          </div>
+          <div class="form-group">
+            <label for="prodDesc">সংক্ষিপ্ত বিবরণ</label>
+            <input type="text" id="prodDesc" placeholder="প্যানেল ও লাইসেন্স কি সহ সেটআপ গাইড" />
+          </div>
+          <button class="btn btn-primary" onclick="addProduct()">প্যাকেজ যোগ করুন</button>
+          <div class="msg-toast" id="prodMsg"></div>
+        </div>
+      </div>
+
+      <!-- License Key Generator & Reset -->
+      <div class="panel">
+        <h3>লাইসেন্স কি জেনারেটর ও কি রিসেট পুল</h3>
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="form-group">
+            <label for="keyCount">কয়টি কি জেনারেট করবেন?</label>
+            <input type="number" id="keyCount" value="5" min="1" max="50" />
+          </div>
+          <div class="form-group">
+            <label for="keyPrefix">Prefix</label>
+            <input type="text" id="keyPrefix" value="MPH" />
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+          <button class="btn btn-primary" onclick="generateKeys()">Generate Keys</button>
+          <button class="btn" onclick="resetAllKeysToUnused()">Reset Used Keys</button>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>License Key</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="keysTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recent Orders -->
+      <div class="panel">
+        <h3>সাম্প্রতিক অর্ডারসমূহ</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Package</th>
+                <th>Contact</th>
+                <th>Method / TrxID</th>
+                <th>Key</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PASSCODE = 'admin123';
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const pass = document.getElementById('adminPass').value;
+      if (pass === ADMIN_PASSCODE) {
+        sessionStorage.setItem('mph_admin_auth', '1');
+        showDashboard();
+      } else {
+        document.getElementById('loginError').textContent = 'ভুল পাসওয়ার্ড! (Default: admin123)';
+      }
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem('mph_admin_auth');
+      location.reload();
+    }
+
+    function showDashboard() {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('dashboard').classList.add('active');
+      loadSettingsIntoForm();
+      renderKeysTable();
+      renderOrdersTable();
+    }
+
+    function loadSettingsIntoForm() {
+      const saved = JSON.parse(localStorage.getItem('mph_settings') || '{}');
+      document.getElementById('nagadInput').value = saved.nagadNumber || '017XXXXXXXX (Personal)';
+      document.getElementById('rocketInput').value = saved.rocketNumber || '018XXXXXXXXX (Personal)';
+      document.getElementById('deliverySecInput').value = saved.deliverySeconds || 7;
+    }
+
+    function saveSettings() {
+      const settings = {
+        nagadNumber: document.getElementById('nagadInput').value.trim(),
+        rocketNumber: document.getElementById('rocketInput').value.trim(),
+        deliverySeconds: Math.min(10, Math.max(5, Number(document.getElementById('deliverySecInput').value) || 7))
+      };
+      localStorage.setItem('mph_settings', JSON.stringify(settings));
+      document.getElementById('settingsMsg').textContent = '✅ সেটিংস সেভ হয়েছে!';
+    }
+
+    function addProduct() {
+      const name = document.getElementById('prodName').value.trim();
+      const price = Number(document.getElementById('prodPrice').value);
+      const fileUrl = document.getElementById('prodFileUrl').value.trim() || '#';
+      const videoUrl = document.getElementById('prodVideoUrl').value.trim() || '#';
+      const description = document.getElementById('prodDesc').value.trim() || 'Digital Panel & License Key';
+
+      if (!name || !price) {
+        alert('প্যাকেজের নাম এবং মূল্য দিন।');
+        return;
+      }
+
+      const products = JSON.parse(localStorage.getItem('mph_products') || '[]');
+      products.unshift({
+        id: 'prod-' + Date.now(),
+        tag: 'Storefront Item',
+        name,
+        price,
+        fileUrl,
+        videoUrl,
+        description
+      });
+      localStorage.setItem('mph_products', JSON.stringify(products));
+      document.getElementById('prodMsg').textContent = '✅ নতুন প্যাকেজ যুক্ত হয়েছে!';
+      document.getElementById('prodName').value = '';
+      document.getElementById('prodPrice').value = '';
+    }
+
+    function generateKeys() {
+      const count = Math.min(50, Math.max(1, Number(document.getElementById('keyCount').value) || 5));
+      const prefix = (document.getElementById('keyPrefix').value.trim() || 'MPH').toUpperCase();
+      const keys = JSON.parse(localStorage.getItem('mph_keys') || '[]');
+
+      for (let i = 0; i < count; i++) {
+        const part1 = Math.random().toString(36).substring(2, 6).toUpperCase();
+        const part2 = Math.random().toString(36).substring(2, 6).toUpperCase();
+        keys.unshift({
+          key: `${prefix}-${part1}-${part2}`,
+          productId: 'ALL',
+          status: 'unused'
+        });
+      }
+
+      localStorage.setItem('mph_keys', JSON.stringify(keys));
+      renderKeysTable();
+    }
+
+    function resetSingleKey(index) {
+      const keys = JSON.parse(localStorage.getItem('mph_keys') || '[]');
+      if (keys[index]) {
+        keys[index].status = 'unused';
+        delete keys[index].usedAt;
+        localStorage.setItem('mph_keys', JSON.stringify(keys));
+        renderKeysTable();
+      }
+    }
+
+    function resetAllKeysToUnused() {
+      const keys = JSON.parse(localStorage.getItem('mph_keys') || '[]');
+      keys.forEach(k => {
+        k.status = 'unused';
+        delete k.usedAt;
+      });
+      localStorage.setItem('mph_keys', JSON.stringify(keys));
+      renderKeysTable();
+    }
+
+    function renderKeysTable() {
+      const tbody = document.getElementById('keysTableBody');
+      const keys = JSON.parse(localStorage.getItem('mph_keys') || '[]');
+      if (!keys.length) {
+        tbody.innerHTML = '<tr><td colspan="3" style="color:var(--text-muted);">কোনো লাইসেন্স কি নেই</td></tr>';
+        return;
+      }
+      tbody.innerHTML = keys.map((k, idx) => `
+        <tr>
+          <td><code>${escapeHtml(k.key)}</code></td>
+          <td class="${k.status === 'unused' ? 'status-unused' : 'status-used'}">${k.status}</td>
+          <td><button class="btn" onclick="resetSingleKey(${idx})">Reset Key</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderOrdersTable() {
+      const tbody = document.getElementById('ordersTableBody');
+      const orders = JSON.parse(localStorage.getItem('mph_orders') || '[]');
+      if (!orders.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--text-muted);">এখনো কোনো অর্ডার আসেনি</td></tr>';
+        return;
+      }
+      tbody.innerHTML = orders.map(o => `
+        <tr>
+          <td>${escapeHtml(o.id)}</td>
+          <td>${escapeHtml(o.productName)} (৳${escapeHtml(o.amount)})</td>
+          <td>${escapeHtml(o.contact)}</td>
+          <td>${escapeHtml(String(o.method || '').toUpperCase())} / ${escapeHtml(o.trxId)}</td>
+          <td><code>${escapeHtml(o.key)}</code></td>
+          <td>${escapeHtml(o.createdAt)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    if (sessionStorage.getItem('mph_admin_auth') === '1') {
+      showDashboard();
+    }
+  </script>
+</body>
+</html>
