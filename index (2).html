@@ -1,0 +1,2370 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAZED PANEL HOUSE | মাজেদ প্যানেল হাউস</title>
+  <style>
+    :root {
+      --bg-top: #091b4b;
+      --bg-bottom-1: #0b132b;
+      --bg-bottom-2: #1a0b36;
+      --card-bg: rgba(16, 20, 46, 0.78);
+      --glass-bg: rgba(18, 22, 54, 0.42);
+      --border: rgba(125, 211, 252, 0.22);
+      --accent-cyan: #38bdf8;
+      --accent-violet: #a855f7;
+      --accent-pink: #ec4899;
+      --accent-gold: #fbbf24;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --bubble-color: rgba(56, 189, 248, 0.24);
+      --bubble-border: rgba(168, 85, 247, 0.34);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.52) 0%, rgba(9, 27, 75, 0.85) 34%, transparent 62%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom-1) 36%, var(--bg-bottom-2) 100%);
+      overflow-x: hidden;
+      padding-bottom: 86px;
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .bg-bubbles {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bubble {
+      position: absolute;
+      bottom: -120px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, var(--bubble-color), rgba(236, 72, 153, 0.08));
+      border: 1px solid var(--bubble-border);
+      animation: riseBubble linear infinite;
+    }
+
+    .bubble:nth-child(1) { width: 42px; height: 42px; left: 7%; animation-duration: 12s; animation-delay: 0s; }
+    .bubble:nth-child(2) { width: 26px; height: 26px; left: 18%; animation-duration: 9.5s; animation-delay: 1.5s; }
+    .bubble:nth-child(3) { width: 56px; height: 56px; left: 31%; animation-duration: 15s; animation-delay: 3s; }
+    .bubble:nth-child(4) { width: 22px; height: 22px; left: 45%; animation-duration: 10s; animation-delay: 2.2s; }
+    .bubble:nth-child(5) { width: 48px; height: 48px; left: 59%; animation-duration: 13.5s; animation-delay: 0.8s; }
+    .bubble:nth-child(6) { width: 30px; height: 30px; left: 73%; animation-duration: 11s; animation-delay: 4s; }
+    .bubble:nth-child(7) { width: 52px; height: 52px; left: 85%; animation-duration: 14s; animation-delay: 1.8s; }
+    .bubble:nth-child(8) { width: 20px; height: 20px; left: 94%; animation-duration: 8.8s; animation-delay: 2.8s; }
+
+    @keyframes riseBubble {
+      0% { transform: translateY(0) scale(0.92); opacity: 0; }
+      18% { opacity: 0.78; }
+      82% { opacity: 0.58; }
+      100% { transform: translateY(-115vh) scale(1.12); opacity: 0; }
+    }
+
+    .blur-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(7, 13, 36, 0.78);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      transition: opacity 0.4s ease;
+    }
+
+    .blur-loader.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .loader-logo-wrap {
+      width: 110px;
+      height: 110px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, #2563eb, #a855f7, #ec4899);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 900;
+      overflow: hidden;
+      box-shadow: 0 0 36px rgba(56, 189, 248, 0.55);
+      filter: blur(1.2px);
+    }
+
+    .loader-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .loader-title {
+      margin-top: 14px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+    }
+
+    .loader-percent {
+      margin-top: 8px;
+      font-size: 30px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #38bdf8, #c084fc, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .loader-bar-bg {
+      width: 220px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .loader-bar-fill {
+      height: 100%;
+      width: 1%;
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #ec4899);
+      transition: width 0.06s linear;
+    }
+
+    .store-closed-fullscreen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(6, 11, 28, 0.88);
+      overflow: hidden;
+    }
+
+    .store-closed-fullscreen.active {
+      display: flex;
+    }
+
+    .closed-bg-logo {
+      position: fixed;
+      inset: -24px;
+      z-index: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: blur(16px);
+      -webkit-filter: blur(16px);
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    .closed-bg-logo img {
+      width: min(72vw, 420px);
+      height: min(72vw, 420px);
+      object-fit: cover;
+      border-radius: 36px;
+    }
+
+    .closed-bg-logo-fallback {
+      font-size: 72px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #93c5fd;
+    }
+
+    .closed-popup-notice {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 440px;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+
+    .closed-popup-tag {
+      display: inline-block;
+      background: linear-gradient(90deg, #ef4444, #f59e0b);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .closed-popup-notice h2 {
+      font-size: 19px;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .closed-popup-notice p {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #e2e8f0;
+      white-space: pre-line;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+    }
+
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      background: rgba(10, 22, 58, 0.78);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 25;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #a855f7, #ec4899);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 13px;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.45);
+    }
+
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-info h1 {
+      font-size: 14px;
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-info p {
+      font-size: 10px;
+      color: #bae6fd;
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-login {
+      background: linear-gradient(90deg, #2563eb, #a855f7, #ec4899);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .user-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(37, 99, 235, 0.28);
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .top-notice-board {
+      margin: 12px 14px 0;
+      background: linear-gradient(90deg, rgba(29, 78, 216, 0.65), rgba(147, 51, 234, 0.52));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .notice-tag-left {
+      background: linear-gradient(90deg, #38bdf8, #a855f7);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 4px 9px;
+      border-radius: 7px;
+      letter-spacing: 0.6px;
+      flex-shrink: 0;
+    }
+
+    .notice-marquee {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .slider-section {
+      padding: 12px 14px 6px;
+    }
+
+    .slider-box {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(29, 78, 216, 0.42), rgba(147, 51, 234, 0.28), rgba(15, 23, 42, 0.92));
+      min-height: 175px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+    }
+
+    .slide-item {
+      display: none;
+      position: relative;
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .slide-item.active {
+      display: block;
+    }
+
+    .slide-item img {
+      width: 100%;
+      height: 205px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .slide-overlay {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 14px 16px;
+      background: linear-gradient(180deg, transparent, rgba(7, 11, 28, 0.92));
+    }
+
+    .slide-overlay h2 {
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .slide-overlay p {
+      font-size: 12px;
+      color: #e2e8f0;
+      margin-top: 2px;
+    }
+
+    .slide-video-pill {
+      display: inline-block;
+      margin-top: 6px;
+      background: linear-gradient(90deg, #2563eb, #ec4899);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .slider-dots {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      gap: 6px;
+      z-index: 4;
+    }
+
+    .slider-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+      border: none;
+      cursor: pointer;
+    }
+
+    .slider-dot.active {
+      width: 20px;
+      border-radius: 999px;
+      background: var(--accent-cyan);
+    }
+
+    .store-video-box {
+      display: none;
+      margin: 10px 14px 2px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      padding: 10px;
+    }
+
+    .store-video-box.active {
+      display: block;
+    }
+
+    .store-video-box iframe,
+    .store-video-box video {
+      width: 100%;
+      height: 215px;
+      border: none;
+      border-radius: 12px;
+      display: block;
+      background: #050816;
+    }
+
+    .category-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .category-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      background: rgba(15, 23, 42, 0.78);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .cat-pill.active {
+      background: linear-gradient(90deg, #2563eb, #a855f7, #ec4899);
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    .storefront-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+      padding: 0 14px;
+    }
+
+    @media (min-width: 900px) {
+      .storefront-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+    }
+
+    .product-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-thumb {
+      width: 100%;
+      height: 114px;
+      object-fit: cover;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 7px;
+      display: block;
+    }
+
+    @media (min-width: 900px) {
+      .card-thumb {
+        height: 155px;
+      }
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(37, 99, 235, 0.34);
+      border: 1px solid rgba(125, 211, 252, 0.42);
+      color: #e0f2fe;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .status-badge {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .status-badge.maint {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+
+    .product-card h3 {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-top: 6px;
+    }
+
+    .product-card .desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.38;
+      margin-top: 3px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .product-card .price {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--accent-gold);
+      margin-bottom: 6px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 9px 10px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #2563eb, #a855f7 55%, #ec4899);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .bottom-feed-section {
+      margin: 18px 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+    }
+
+    .section-card h3 {
+      font-size: 15px;
+      font-weight: 900;
+      margin-bottom: 10px;
+      color: #e0f2fe;
+    }
+
+    .live-order-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+    }
+
+    .live-order-row:first-of-type {
+      border-top: none;
+    }
+
+    .rating-item {
+      padding: 9px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+    }
+
+    .rating-item:first-of-type {
+      border-top: none;
+    }
+
+    .important-notice-card {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.28), rgba(168, 85, 247, 0.22));
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      border-radius: 16px;
+      padding: 15px;
+    }
+
+    .important-notice-card h3 {
+      font-size: 15px;
+      font-weight: 900;
+      color: #fde68a;
+      margin-bottom: 6px;
+    }
+
+    .important-notice-card p {
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+
+    .social-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .social-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(37, 99, 235, 0.34);
+      border: 1px solid var(--border);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .profile-view {
+      display: none;
+      padding: 14px;
+    }
+
+    .profile-header-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .profile-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #ec4899);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
+    }
+
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 12, 32, 0.42);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .glass-modal {
+      width: 100%;
+      max-width: 430px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h3 {
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 17px;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: #e2e8f0;
+      margin-bottom: 5px;
+      font-weight: 700;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(7, 13, 34, 0.65);
+      color: #ffffff;
+      font-size: 13px;
+    }
+
+    .pkg-option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .pkg-option-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(7, 13, 34, 0.65);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .payment-box {
+      background: rgba(7, 13, 34, 0.62);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .reveal-btn {
+      margin-top: 8px;
+      background: rgba(37, 99, 235, 0.55);
+      border: 1px solid rgba(125, 211, 252, 0.55);
+      color: #ffffff;
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .support-links-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .support-link-btn {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+      background: linear-gradient(90deg, #2563eb, #7c3aed);
+    }
+
+    .support-link-btn.wa {
+      background: linear-gradient(90deg, #059669, #10b981);
+    }
+
+    .floating-support {
+      position: fixed;
+      right: 14px;
+      bottom: 72px;
+      background: linear-gradient(90deg, #2563eb, #ec4899);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 17px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+      z-index: 26;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      background: rgba(9, 19, 48, 0.94);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      z-index: 25;
+    }
+
+    .nav-item {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 14px;
+      border-radius: 12px;
+    }
+
+    .nav-item.active {
+      color: #ffffff;
+      background: rgba(37, 99, 235, 0.34);
+    }
+
+    .nav-icon {
+      font-size: 16px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body oncontextmenu="return false;">
+  <div class="bg-bubbles" id="bgBubbles" aria-hidden="true">
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+  </div>
+
+  <div class="blur-loader" id="blurLoader">
+    <div class="loader-logo-wrap" id="loaderLogoWrap">MPH</div>
+    <div class="loader-title" id="loaderStoreTitle">MAZED PANEL HOUSE</div>
+    <div class="loader-percent" id="loaderPercent">1%</div>
+    <div class="loader-bar-bg">
+      <div class="loader-bar-fill" id="loaderBarFill"></div>
+    </div>
+  </div>
+
+  <div class="store-closed-fullscreen" id="storeClosedFullscreen">
+    <div class="closed-bg-logo" id="closedBgLogo"></div>
+    <div class="closed-popup-notice">
+      <span class="closed-popup-tag">STORE CLOSED NOTICE</span>
+      <h2 id="closedPopupTitle">স্টোর বর্তমানে বন্ধ রয়েছে</h2>
+      <p id="closedPopupText">এই সময় স্টোর বন্ধ থাকে। সকাল থেকে মেসেজ করুন কারণ রাত্রে অ্যাডমিনদের ঘুমানোর বা বিশ্রামের সময়।</p>
+    </div>
+  </div>
+
+  <div class="app-shell" id="mainAppShell">
+    <header class="top-header">
+      <div class="brand-left">
+        <div class="brand-logo" id="headerBrandLogo">MPH</div>
+        <div class="brand-info">
+          <h1 id="headerBrandTitle">MAZED PANEL HOUSE</h1>
+          <p id="headerBrandSubtitle">100% VERIFIED GAMING SAFE PANEL</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn-login" id="loginOpenBtn">Gmail / Google Login</button>
+        <div class="user-pill" id="userPill">
+          <span id="userDisplay">User</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="top-notice-board">
+      <span class="notice-tag-left">NOTICE</span>
+      <div class="notice-marquee" id="topNoticeText">WELCOME TO MAZED PANEL HOUSE • INSTANT DELIVERY</div>
+    </div>
+
+    <div id="homeView">
+      <section class="slider-section">
+        <div class="slider-box" id="sliderBox"></div>
+      </section>
+
+      <div class="store-video-box" id="storeVideoBox">
+        <div id="storeVideoPlayerWrap"></div>
+      </div>
+
+      <nav class="category-bar" id="categoryBar" aria-label="Categories"></nav>
+      <main class="storefront-grid" id="productList"></main>
+
+      <section class="bottom-feed-section">
+        <div class="section-card" id="homeRatedPanelsSection" style="display:none;">
+          <h3>Top Rated Panels (Live)</h3>
+          <div id="homeRatedPanelsList"></div>
+        </div>
+
+        <div class="section-card" id="homeMonthlyTopBuyersSection" style="display:none;">
+          <h3>Top Panel Buyers (This Month)</h3>
+          <div id="homeMonthlyTopBuyersList"></div>
+        </div>
+
+        <div class="important-notice-card" id="importantNoticeCard">
+          <h3>Important Notice</h3>
+          <p id="importantNoticeText">Always verify payment number before sending money. Need help? Tap Support.</p>
+        </div>
+
+        <div class="section-card" id="bottomSocialSection">
+          <h3>Official Channels &amp; Community</h3>
+          <div class="social-grid" id="bottomSocialLinks"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Profile Page View -->
+    <section class="profile-view" id="profileView">
+      <div class="section-card">
+        <div class="profile-header-box">
+          <div class="profile-avatar" id="profileAvatarBox">U</div>
+          <div>
+            <h2 id="profileNameHeading" style="font-size:18px;font-weight:900;">Guest User</h2>
+            <p id="profileEmailHeading" style="font-size:12px;color:#cbd5e1;">Sign in with Gmail / Google to order</p>
+          </div>
+        </div>
+
+        <div id="profileEditSection" style="display:none;">
+          <form id="profileUpdateForm">
+            <div class="form-group">
+              <label for="editUsernameInput">Edit Username</label>
+              <input type="text" id="editUsernameInput" required placeholder="Enter new username" />
+            </div>
+            <div class="form-group">
+              <label for="editProfilePhotoFile">Change Profile Photo (Upload)</label>
+              <input type="file" id="editProfilePhotoFile" accept="image/*" />
+            </div>
+            <button type="submit" class="btn-primary">Save Profile</button>
+          </form>
+        </div>
+
+        <div id="profileLoginPrompt">
+          <button type="button" class="btn-primary" id="profileSignInBtn">Register / Login with Gmail or Google</button>
+        </div>
+      </div>
+
+      <!-- My Orders Section -->
+      <div class="section-card" style="margin-top:14px;">
+        <h3>My Orders, Status &amp; Delivered Keys</h3>
+        <div id="myOrdersContainer">
+          <p style="color:#94a3b8;font-size:12px;">No orders yet.</p>
+        </div>
+      </div>
+
+      <!-- Rate Purchased Panel Section (Only visible/active when user has a CONFIRMED panel purchase) -->
+      <div class="section-card" id="ratePurchaseSection" style="margin-top:14px;display:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+          <h3 style="margin-bottom:0;">Rate Purchased Panel</h3>
+          <span style="color:#fbbf24;font-size:15px;font-weight:900;" id="rateSectionArrow">&#8594;</span>
+        </div>
+        <p id="ratingEligibilityHint" style="font-size:11.5px;color:#cbd5e1;margin-bottom:10px;">
+          আপনার কনফার্ম হওয়া প্যানেলের রেটিং দিন।
+        </p>
+        <form id="ratingSubmitForm" style="margin-bottom:12px;">
+          <div class="form-group">
+            <label for="ratingPanelSelect">Select Confirmed Panel</label>
+            <select id="ratingPanelSelect"></select>
+          </div>
+          <div class="form-group">
+            <label for="ratingStarsSelect">Your Rating (1-5 Stars)</label>
+            <select id="ratingStarsSelect">
+              <option value="5">&#9733;&#9733;&#9733;&#9733;&#9733; (5/5)</option>
+              <option value="4">&#9733;&#9733;&#9733;&#9733;&#9734; (4/5)</option>
+              <option value="3">&#9733;&#9733;&#9733;&#9734;&#9734; (3/5)</option>
+              <option value="2">&#9733;&#9733;&#9734;&#9734;&#9734; (2/5)</option>
+              <option value="1">&#9733;&#9734;&#9734;&#9734;&#9734; (1/5)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ratingCommentInput">Review / Feedback</label>
+            <input type="text" id="ratingCommentInput" placeholder="Write your experience with the panel..." />
+          </div>
+          <button type="submit" class="btn-primary" id="submitRatingBtn">Submit Rating</button>
+        </form>
+      </div>
+    </section>
+
+    <button type="button" class="floating-support" id="supportBtn">Support</button>
+
+    <footer class="bottom-nav">
+      <button type="button" class="nav-item active" id="navHome">
+        <span class="nav-icon">&#8962;</span>
+        <span>Home</span>
+      </button>
+      <button type="button" class="nav-item" id="navProfile">
+        <span class="nav-icon">&#128100;</span>
+        <span>Profile</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- Welcome Popup Notice Board -->
+  <div class="modal-backdrop" id="welcomePopupModal">
+    <div class="glass-modal">
+      <div class="modal-header">
+        <h3>Notice Board</h3>
+        <button type="button" class="close-btn" id="welcomePopupClose">&times;</button>
+      </div>
+      <p id="popupNoticeMessage" style="font-size:13px;line-height:1.55;color:#f8fafc;white-space:pre-line;margin-bottom:14px;"></p>
+      <div class="social-grid" id="popupSocialLinks" style="margin-bottom:14px;"></div>
+      <button type="button" class="btn-primary" id="welcomePopupOkBtn">Continue to Store</button>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="glass-modal">
+      <div class="modal-header">
+        <h3 id="authModalTitle">Gmail / Google Login</h3>
+        <button type="button" class="close-btn" id="authCloseBtn">&times;</button>
+      </div>
+
+      <button type="button" class="btn-primary" id="googleSignInBtn" style="margin-bottom:12px;background:linear-gradient(90deg,#ea4335,#f59e0b);">
+        Continue with Google
+      </button>
+
+      <div id="loginResetPanel">
+        <form id="gmailAuthForm">
+          <div class="form-group">
+            <label for="regUsername">Username (for new registration)</label>
+            <input type="text" id="regUsername" placeholder="Choose your username" />
+          </div>
+          <div class="form-group">
+            <label for="regGmail">Gmail Address</label>
+            <input type="email" id="regGmail" required placeholder="yourname@gmail.com" />
+          </div>
+          <div class="form-group">
+            <label for="regPass">Password</label>
+            <input type="password" id="regPass" required minlength="6" placeholder="Minimum 6 characters" />
+          </div>
+          <button type="submit" class="btn-primary">Sign In / Register with Gmail</button>
+        </form>
+
+        <button type="button" id="openForgotPassBtn" style="margin-top:10px;background:none;border:none;color:#7dd3fc;font-size:12px;font-weight:800;cursor:pointer;text-decoration:underline;">
+          Forgot Password? (Reset via Gmail)
+        </button>
+      </div>
+
+      <div id="forgotPassPanel" style="display:none;">
+        <form id="forgotPasswordForm">
+          <div class="form-group">
+            <label for="resetGmailInput">Enter Registered Gmail to Reset Password</label>
+            <input type="email" id="resetGmailInput" required placeholder="yourname@gmail.com" />
+          </div>
+          <button type="submit" class="btn-primary">Send Password Reset Link</button>
+        </form>
+        <button type="button" id="backToLoginBtn" style="margin-top:10px;background:none;border:none;color:#cbd5e1;font-size:12px;font-weight:700;cursor:pointer;">
+          &larr; Back to Login
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Package Selection & Payment Modal -->
+  <div class="modal-backdrop" id="packageModal">
+    <div class="glass-modal">
+      <div class="modal-header">
+        <h3 id="pkgModalTitle">Select Package</h3>
+        <button type="button" class="close-btn" id="pkgCloseBtn">&times;</button>
+      </div>
+
+      <div id="pkgStep1">
+        <p style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">Choose your desired package option:</p>
+        <div class="pkg-option-list" id="pkgOptionList"></div>
+      </div>
+
+      <form id="orderForm" style="display:none;">
+        <div class="payment-box" id="selectedPkgSummary" style="border-color:#fbbf24;"></div>
+
+        <div class="form-group">
+          <label for="paymentMethod">Select Payment Method</label>
+          <select id="paymentMethod"></select>
+        </div>
+
+        <div class="payment-box">
+          <div id="paymentNumberText">Send Money Number: Click "Click Here" to show</div>
+          <button type="button" class="reveal-btn" id="revealNumberBtn">Click Here</button>
+        </div>
+
+        <div class="form-group">
+          <label for="customerSenderNumber">Your Sender Number (যে নাম্বার থেকে টাকা পাঠিয়েছেন)</label>
+          <input type="tel" id="customerSenderNumber" required placeholder="01XXXXXXXXX" />
+        </div>
+
+        <div class="form-group">
+          <label for="trxId">Transaction ID (TrxID)</label>
+          <input type="text" id="trxId" required placeholder="Enter TrxID" />
+        </div>
+
+        <!-- Guild UID Field (Shown automatically when ordering Guild Glory Bot) -->
+        <div class="form-group" id="guildUidGroup" style="display:none;">
+          <label for="guildUidInput">Your Guild UID (গিল্ড বটের জন্য আপনার গিল্ডের UID পেস্ট করুন)</label>
+          <input type="text" id="guildUidInput" placeholder="Paste your Guild UID here" />
+        </div>
+
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-primary" id="backToPkgBtn" style="background:rgba(255,255,255,0.14);width:38%;">Back</button>
+          <button type="submit" class="btn-primary" style="width:62%;">Confirm Now</button>
+        </div>
+      </form>
+
+      <div id="pkgStep3" style="display:none;">
+        <div class="payment-box" style="border-color:#34d399;">
+          <strong style="color:#6ee7b7;">Order Submitted!</strong>
+          <p id="confirmedOrderDetails" style="margin-top:6px;"></p>
+        </div>
+        <p style="font-size:12px;color:#e2e8f0;margin-bottom:8px;">Send order details via WhatsApp or Telegram for quick verification:</p>
+        <div class="support-links-box" id="postConfirmLinks"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Support Modal -->
+  <div class="modal-backdrop" id="supportModal">
+    <div class="glass-modal">
+      <div class="modal-header">
+        <h3>Official Support</h3>
+        <button type="button" class="close-btn" id="supportCloseBtn">&times;</button>
+      </div>
+      <p style="font-size:13px;color:#e2e8f0;margin-bottom:10px;">Select an official channel below for direct support:</p>
+      <div class="support-links-box" id="supportModalLinks"></div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    document.addEventListener("keydown", (e) => {
+      if (
+        e.key === "F12" ||
+        (e.ctrlKey && e.shiftKey && ["I", "J", "C"].includes(e.key.toUpperCase())) ||
+        (e.ctrlKey && ["U", "S"].includes(e.key.toUpperCase()))
+      ) {
+        e.preventDefault();
+      }
+    });
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDqzL-6MtvpthQJIDesIasukPrDxjyAcJw",
+      authDomain: "mazed-panel-house.firebaseapp.com",
+      databaseURL: "https://mazed-panel-house-default-rtdb.firebaseio.com",
+      projectId: "mazed-panel-house",
+      storageBucket: "mazed-panel-house.firebasestorage.app",
+      messagingSenderId: "330997308435",
+      appId: "1:330997308435:web:c5e78c62ddc5acf7a8b3e6",
+      measurementId: "G-8PKDHT118T"
+    };
+
+    if (window.firebase && firebase.apps && firebase.apps.length === 0) {
+      firebase.initializeApp(firebaseConfig);
+    }
+
+    const db = firebase.database();
+    const auth = firebase.auth();
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const resellerSlug = (urlParams.get("reseller") || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+
+    const DEFAULT_SETTINGS = {
+      brandName: "MAZED PANEL HOUSE",
+      brandSubtitle: "100% VERIFIED GAMING SAFE PANEL",
+      logoUrl: "",
+      topNotice: "WELCOME TO MAZED PANEL HOUSE • INSTANT DELIVERY",
+      popupNotice: "Welcome to MAZED PANEL HOUSE! Join our official channels for updates & instant support.",
+      closedNotice: "এই সময় স্টোর বন্ধ থাকে। সকাল থেকে মেসেজ করুন কারণ রাত্রে অ্যাডমিনদের ঘুমানোর বা বিশ্রামের সময়।",
+      importantNotice: "Always check our active payment number before sending money. Contact Support right after confirming your order.",
+      storeMode: "auto",
+      openTime: "09:00",
+      closeTime: "00:00",
+      orderSerialStart: 1,
+      bubbleColor: "rgba(56, 189, 248, 0.24)",
+      storeVideoUrl: "",
+      monthlyClearedAllMonth: "",
+      monthlyClearedUsers: {},
+      payments: {
+        Nagad: { enabled: true, number: "01XXXXXXXXX" },
+        bKash: { enabled: true, number: "01XXXXXXXXX" },
+        Rocket: { enabled: true, number: "01YYYYYYYYY" },
+        Upay: { enabled: false, number: "" },
+        Binance: { enabled: false, number: "" }
+      },
+      supportTelegram: "https://t.me/mazedpanelhouse",
+      supportWhatsapp: "https://wa.me/8801000000000",
+      sliders: [
+        {
+          id: "slide-1",
+          title: "Welcome to MAZED PANEL HOUSE",
+          subtitle: "100% Verified Gaming Safe Panels & Guild Glory Bots",
+          imageUrl: "",
+          videoUrl: ""
+        }
+      ],
+      socials: [
+        { id: "soc-1", platform: "Telegram", label: "Telegram Channel", url: "https://t.me/mazedpanelhouse", location: "both" },
+        { id: "soc-2", platform: "YouTube", label: "YouTube Channel", url: "https://youtube.com", location: "both" }
+      ]
+    };
+
+    let state = {
+      settings: { ...DEFAULT_SETTINGS },
+      products: [],
+      orders: [],
+      ratings: [],
+      resellerData: null,
+      activeCategory: "ALL",
+      currentUser: null,
+      selectedProduct: null,
+      selectedOption: null,
+      slideIndex: 0
+    };
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getCurrentMonthKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function startFiveSecondLoader() {
+      const loader = document.getElementById("blurLoader");
+      const pctEl = document.getElementById("loaderPercent");
+      const barEl = document.getElementById("loaderBarFill");
+      let count = 1;
+      const interval = setInterval(() => {
+        count += 1;
+        if (count > 100) count = 100;
+        pctEl.textContent = count + "%";
+        barEl.style.width = count + "%";
+        if (count >= 100) {
+          clearInterval(interval);
+          setTimeout(() => {
+            loader.classList.add("hidden");
+            if (isStoreOpenNow()) {
+              openWelcomePopup();
+            }
+          }, 150);
+        }
+      }, 48);
+    }
+
+    function openWelcomePopup() {
+      const s = state.settings;
+      document.getElementById("popupNoticeMessage").textContent = s.popupNotice || DEFAULT_SETTINGS.popupNotice;
+      const popupSocials = (s.socials || []).filter((x) => x.location === "popup" || x.location === "both");
+      document.getElementById("popupSocialLinks").innerHTML = popupSocials
+        .map((x) => `<a class="social-chip" href="${escapeHtml(x.url)}" target="_blank" rel="noopener">${escapeHtml(x.platform)}: ${escapeHtml(x.label)}</a>`)
+        .join("");
+      document.getElementById("welcomePopupModal").classList.add("open");
+    }
+
+    document.getElementById("welcomePopupClose").addEventListener("click", () => {
+      document.getElementById("welcomePopupModal").classList.remove("open");
+    });
+    document.getElementById("welcomePopupOkBtn").addEventListener("click", () => {
+      document.getElementById("welcomePopupModal").classList.remove("open");
+    });
+
+    function isStoreOpenNow() {
+      const s = state.settings;
+      if (s.storeMode === "open") return true;
+      if (s.storeMode === "closed") return false;
+
+      const now = new Date();
+      const curMins = now.getHours() * 60 + now.getMinutes();
+      const [oh, om] = String(s.openTime || "09:00").split(":").map(Number);
+      const [ch, cm] = String(s.closeTime || "00:00").split(":").map(Number);
+      const openMins = (oh || 0) * 60 + (om || 0);
+      const closeMins = (ch || 0) * 60 + (cm || 0);
+
+      if (openMins === closeMins) return true;
+      if (openMins < closeMins) {
+        return curMins >= openMins && curMins < closeMins;
+      } else {
+        return curMins >= openMins || curMins < closeMins;
+      }
+    }
+
+    function renderStoreVideo(url) {
+      const box = document.getElementById("storeVideoBox");
+      const wrap = document.getElementById("storeVideoPlayerWrap");
+      const clean = String(url || "").trim();
+      if (!clean) {
+        box.classList.remove("active");
+        wrap.innerHTML = "";
+        return;
+      }
+
+      box.classList.add("active");
+      const ytMatch = clean.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{6,})/);
+      if (ytMatch) {
+        wrap.innerHTML = `<iframe src="https://www.youtube.com/embed/${escapeHtml(ytMatch[1])}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      } else if (/\.(mp4|webm|ogg)(\?|$)/i.test(clean)) {
+        wrap.innerHTML = `<video src="${escapeHtml(clean)}" controls playsinline></video>`;
+      } else {
+        wrap.innerHTML = `<iframe src="${escapeHtml(clean)}" allowfullscreen></iframe>`;
+      }
+    }
+
+    function applySettingsUI() {
+      // Main admin official settings always govern brand, logo, slider, notices, closed mode & socials
+      const s = state.settings;
+      const r = state.resellerData;
+      const displayBrand = r && r.storeTitle ? r.storeTitle : s.brandName;
+
+      document.documentElement.style.setProperty("--bubble-color", s.bubbleColor || "rgba(56, 189, 248, 0.24)");
+      document.getElementById("headerBrandTitle").textContent = displayBrand;
+      document.getElementById("loaderStoreTitle").textContent = displayBrand;
+      document.getElementById("headerBrandSubtitle").textContent = s.brandSubtitle;
+      document.getElementById("topNoticeText").textContent = s.topNotice;
+      document.getElementById("importantNoticeText").textContent = s.importantNotice;
+
+      const logoHtml = s.logoUrl ? `<img src="${escapeHtml(s.logoUrl)}" alt="Logo" />` : "MPH";
+      document.getElementById("headerBrandLogo").innerHTML = logoHtml;
+      document.getElementById("loaderLogoWrap").innerHTML = logoHtml;
+
+      const open = isStoreOpenNow();
+      const closedOverlay = document.getElementById("storeClosedFullscreen");
+      const appShell = document.getElementById("mainAppShell");
+      if (!open) {
+        closedOverlay.classList.add("active");
+        appShell.style.display = "none";
+        document.getElementById("closedBgLogo").innerHTML = s.logoUrl
+          ? `<img src="${escapeHtml(s.logoUrl)}" alt="Store Logo" />`
+          : `<div class="closed-bg-logo-fallback">MPH</div>`;
+        document.getElementById("closedPopupText").textContent = s.closedNotice || DEFAULT_SETTINGS.closedNotice;
+      } else {
+        closedOverlay.classList.remove("active");
+        appShell.style.display = "block";
+      }
+
+      renderStoreVideo(s.storeVideoUrl);
+
+      const bottomSocials = (s.socials || []).filter((x) => x.location === "bottom" || x.location === "both");
+      const bottomSec = document.getElementById("bottomSocialSection");
+      if (bottomSocials.length === 0) {
+        bottomSec.style.display = "none";
+      } else {
+        bottomSec.style.display = "block";
+        document.getElementById("bottomSocialLinks").innerHTML = bottomSocials
+          .map((x) => `<a class="social-chip" href="${escapeHtml(x.url)}" target="_blank" rel="noopener">${escapeHtml(x.platform)}: ${escapeHtml(x.label)}</a>`)
+          .join("");
+      }
+
+      renderSlider();
+      renderOrdersLists();
+    }
+
+    function renderSlider() {
+      const sliders = Array.isArray(state.settings.sliders) && state.settings.sliders.length
+        ? state.settings.sliders
+        : DEFAULT_SETTINGS.sliders;
+
+      if (state.slideIndex >= sliders.length) state.slideIndex = 0;
+      const box = document.getElementById("sliderBox");
+
+      const slidesHtml = sliders
+        .map((sl, idx) => {
+          const activeClass = idx === state.slideIndex ? "active" : "";
+          const imgTag = sl.imageUrl
+            ? `<img src="${escapeHtml(sl.imageUrl)}" alt="${escapeHtml(sl.title)}" />`
+            : `<div style="height:175px;background:linear-gradient(135deg,#1d4ed8,#9333ea);"></div>`;
+          const videoBadge = sl.videoUrl ? `<span class="slide-video-pill">&#9654; Watch Setup / Demo Video</span>` : "";
+
+          return `
+            <div class="slide-item ${activeClass}" data-video="${escapeHtml(sl.videoUrl || "")}">
+              ${imgTag}
+              <div class="slide-overlay">
+                <h2>${escapeHtml(sl.title || "MAZED PANEL HOUSE")}</h2>
+                ${sl.subtitle ? `<p>${escapeHtml(sl.subtitle)}</p>` : ""}
+                ${videoBadge}
+              </div>
+            </div>`;
+        })
+        .join("");
+
+      const dotsHtml =
+        sliders.length > 1
+          ? `<div class="slider-dots">${sliders
+              .map((_, idx) => `<button type="button" class="slider-dot ${idx === state.slideIndex ? "active" : ""}" data-idx="${idx}"></button>`)
+              .join("")}</div>`
+          : "";
+
+      box.innerHTML = slidesHtml + dotsHtml;
+
+      box.querySelectorAll(".slide-item").forEach((el) => {
+        el.addEventListener("click", () => {
+          const vUrl = el.dataset.video;
+          if (vUrl) window.open(vUrl, "_blank", "noopener");
+        });
+      });
+
+      box.querySelectorAll(".slider-dot").forEach((dot) => {
+        dot.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.slideIndex = Number(dot.dataset.idx);
+          renderSlider();
+        });
+      });
+    }
+
+    setInterval(() => {
+      const sliders = state.settings.sliders || [];
+      if (sliders.length > 1) {
+        state.slideIndex = (state.slideIndex + 1) % sliders.length;
+        renderSlider();
+      }
+    }, 4500);
+
+    function getActiveProducts() {
+      if (resellerSlug && state.resellerData) {
+        const resProds = Array.isArray(state.resellerData.products) ? state.resellerData.products : [];
+        const byName = new Map();
+        // Main admin panels provide official status (like MAINTENANCE) and base info; reseller prices/desc override
+        (state.products || []).forEach((mp) => {
+          byName.set(String(mp.name || "").trim().toLowerCase(), { ...mp });
+        });
+        resProds.forEach((rp) => {
+          const key = String(rp.name || "").trim().toLowerCase();
+          const base = byName.get(key) || {};
+          byName.set(key, {
+            ...base,
+            ...rp,
+            status: base.status || rp.status || "ACTIVE",
+            imageUrl: rp.imageUrl || base.imageUrl || ""
+          });
+        });
+        return Array.from(byName.values());
+      }
+      return state.products;
+    }
+
+    function getConfirmedDeliverablePanelsForUser() {
+      if (!state.currentUser) return [];
+      const uid = state.currentUser.uid;
+      const email = String(state.currentUser.email || "").toLowerCase();
+      const confirmedSet = new Set();
+
+      (state.orders || []).forEach((o) => {
+        const matchesUser = (o.uid && o.uid === uid) || (email && String(o.email || "").toLowerCase() === email);
+        const isConfirmed = String(o.status || "").toUpperCase() === "CONFIRMED";
+        if (matchesUser && isConfirmed && o.productName) {
+          confirmedSet.add(String(o.productName).trim());
+        }
+      });
+
+      return Array.from(confirmedSet);
+    }
+
+    function populateRatingPanelSelect() {
+      const rateSec = document.getElementById("ratePurchaseSection");
+      const sel = document.getElementById("ratingPanelSelect");
+      const hint = document.getElementById("ratingEligibilityHint");
+      const submitBtn = document.getElementById("submitRatingBtn");
+      const eligiblePanels = getConfirmedDeliverablePanelsForUser();
+
+      if (!rateSec || !sel) return;
+
+      if (!eligiblePanels.length) {
+        rateSec.style.display = "none";
+        sel.innerHTML = "";
+        sel.disabled = true;
+        if (submitBtn) submitBtn.disabled = true;
+        return;
+      }
+
+      rateSec.style.display = "block";
+      sel.disabled = false;
+      if (submitBtn) submitBtn.disabled = false;
+      if (hint) {
+        hint.textContent = "আপনার অর্ডার কনফার্ম হয়েছে — তীর চিহ্ন বা নিচের ফর্ম থেকে এই প্যানেলের রেটিং দিন।";
+      }
+      sel.innerHTML = eligiblePanels.map((pName) => `<option value="${escapeHtml(pName)}">${escapeHtml(pName)}</option>`).join("");
+    }
+
+    function renderCategories(products) {
+      const bar = document.getElementById("categoryBar");
+      const baseCats = ["ALL", "ROOT PANEL", "NON ROOT PANEL", "PC PANEL", "GUILD GLORY BOT"];
+      const dynamicCats = products.map((p) => String(p.category || "GENERAL").trim().toUpperCase());
+      const allCats = Array.from(new Set([...baseCats, ...dynamicCats]));
+
+      if (!allCats.includes(state.activeCategory)) state.activeCategory = "ALL";
+
+      bar.innerHTML = allCats
+        .map((c) => `<button type="button" class="cat-pill ${state.activeCategory === c ? "active" : ""}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`)
+        .join("");
+
+      bar.querySelectorAll(".cat-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeCategory = btn.dataset.cat;
+          renderProducts();
+        });
+      });
+    }
+
+    function getMinPriceLabel(product) {
+      const opts = Array.isArray(product.options) ? product.options : [];
+      if (!opts.length) return product.price ? `${product.price} BDT` : "View Packages";
+      const nums = opts.map((o) => Number(o.price)).filter((n) => !isNaN(n) && n > 0);
+      if (nums.length) {
+        const min = Math.min(...nums);
+        const max = Math.max(...nums);
+        return min === max ? `${min} BDT` : `${min} - ${max} BDT`;
+      }
+      return `${opts[0].price} BDT`;
+    }
+
+    function renderProducts() {
+      const products = getActiveProducts();
+      renderCategories(products);
+      populateRatingPanelSelect();
+      const grid = document.getElementById("productList");
+
+      const filtered =
+        state.activeCategory === "ALL"
+          ? products
+          : products.filter((p) => String(p.category || "GENERAL").trim().toUpperCase() === state.activeCategory);
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="product-card" style="grid-column:1/-1;"><h3>No panels in ${escapeHtml(state.activeCategory)}</h3><p class="desc">Panels added from Admin Panel will appear here automatically.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((p) => {
+          const isMaint = String(p.status || "").toUpperCase() === "MAINTENANCE";
+          const imgHtml = p.imageUrl
+            ? `<img class="card-thumb" src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.name)}" loading="lazy" />`
+            : "";
+          const maintNoticeHtml = isMaint
+            ? `<div style="margin-top:7px;padding:7px 9px;border-radius:9px;background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.45);color:#fde68a;font-size:11px;font-weight:700;line-height:1.4;">প্যানেলটা বর্তমানে আপডেটে গেছে পরবর্তী আপডেটের জন্য অপেক্ষা করুন।</div>`
+            : "";
+
+          return `
+            <article class="product-card">
+              <div>
+                ${imgHtml}
+                <div class="card-top-row">
+                  <span class="badge">${escapeHtml(p.category || "PANEL")}</span>
+                  <span class="status-badge ${isMaint ? "maint" : ""}">${isMaint ? "MAINTENANCE" : "ACTIVE"}</span>
+                </div>
+                <h3>${escapeHtml(p.name)}</h3>
+                <p class="desc">${escapeHtml(p.desc || "Verified gaming panel")}</p>
+                ${maintNoticeHtml}
+              </div>
+              <div>
+                <div class="price">${escapeHtml(getMinPriceLabel(p))}</div>
+                <button type="button" class="btn-primary view-pkg-btn" data-id="${escapeHtml(p.id)}" ${isMaint ? "disabled" : ""}>
+                  ${isMaint ? "Update Going On" : "View Package"}
+                </button>
+              </div>
+            </article>`;
+        })
+        .join("");
+
+      grid.querySelectorAll(".view-pkg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const prod = products.find((x) => x.id === btn.dataset.id);
+          if (prod) openPackageModal(prod);
+        });
+      });
+    }
+
+    function isGuildBotProduct(product) {
+      if (!product) return false;
+      const cat = String(product.category || "").toUpperCase();
+      const name = String(product.name || "").toUpperCase();
+      return cat.includes("GUILD") || name.includes("GUILD") || name.includes("BOT");
+    }
+
+    function openPackageModal(product) {
+      if (String(product.status || "").toUpperCase() === "MAINTENANCE") {
+        alert("প্যানেলটা বর্তমানে আপডেটে গেছে পরবর্তী আপডেটের জন্য অপেক্ষা করুন।");
+        return;
+      }
+      if (!state.currentUser) {
+        document.getElementById("authModal").classList.add("open");
+        return;
+      }
+
+      state.selectedProduct = product;
+      state.selectedOption = null;
+
+      document.getElementById("pkgModalTitle").textContent = product.name;
+      document.getElementById("pkgStep1").style.display = "block";
+      document.getElementById("orderForm").style.display = "none";
+      document.getElementById("pkgStep3").style.display = "none";
+
+      const opts = Array.isArray(product.options) && product.options.length
+        ? product.options
+        : [{ label: "Standard Package", price: product.price || "100" }];
+
+      const listEl = document.getElementById("pkgOptionList");
+      listEl.innerHTML = opts
+        .map(
+          (o, idx) => `
+          <button type="button" class="pkg-option-btn" data-idx="${idx}">
+            <span>${escapeHtml(o.label)}</span>
+            <span style="color:#fbbf24;">${escapeHtml(o.price)} BDT &rarr;</span>
+          </button>`
+        )
+        .join("");
+
+      listEl.querySelectorAll(".pkg-option-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selectedOption = opts[Number(btn.dataset.idx)];
+          showPaymentStep();
+        });
+      });
+
+      document.getElementById("packageModal").classList.add("open");
+    }
+
+    function getActivePaymentMethodsConfig() {
+      const basePayments = { ...(state.settings.payments || DEFAULT_SETTINGS.payments) };
+      if (resellerSlug && state.resellerData) {
+        const r = state.resellerData;
+        if (r.bkash) {
+          basePayments.bKash = { enabled: true, number: r.bkash };
+        }
+        if (r.nagad) {
+          basePayments.Nagad = { enabled: true, number: r.nagad };
+        }
+        if (r.personalPhone) {
+          basePayments["Personal Phone"] = { enabled: true, number: r.personalPhone };
+        }
+      }
+      return basePayments;
+    }
+
+    function showPaymentStep() {
+      const p = state.selectedProduct;
+      const o = state.selectedOption;
+      if (!p || !o) return;
+
+      document.getElementById("pkgStep1").style.display = "none";
+      document.getElementById("orderForm").style.display = "block";
+      document.getElementById("pkgStep3").style.display = "none";
+
+      document.getElementById("selectedPkgSummary").innerHTML =
+        `<strong>Selected:</strong> ${escapeHtml(p.name)} — <span style="color:#fbbf24;">${escapeHtml(o.label)} (${escapeHtml(o.price)} BDT)</span>`;
+
+      const guildGroup = document.getElementById("guildUidGroup");
+      const guildInput = document.getElementById("guildUidInput");
+      if (isGuildBotProduct(p)) {
+        guildGroup.style.display = "block";
+        guildInput.required = true;
+      } else {
+        guildGroup.style.display = "none";
+        guildInput.required = false;
+        guildInput.value = "";
+      }
+
+      const payments = getActivePaymentMethodsConfig();
+      const sel = document.getElementById("paymentMethod");
+      const enabledMethods = Object.keys(payments).filter((k) => payments[k] && payments[k].enabled);
+
+      sel.innerHTML = enabledMethods.length
+        ? enabledMethods.map((m) => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("")
+        : `<option value="">No payment method enabled</option>`;
+
+      document.getElementById("paymentNumberText").textContent = 'Send Money Number: Click "Click Here" to show';
+    }
+
+    document.getElementById("backToPkgBtn").addEventListener("click", () => {
+      document.getElementById("pkgStep1").style.display = "block";
+      document.getElementById("orderForm").style.display = "none";
+    });
+
+    document.getElementById("pkgCloseBtn").addEventListener("click", () => {
+      document.getElementById("packageModal").classList.remove("open");
+    });
+
+    document.getElementById("paymentMethod").addEventListener("change", () => {
+      document.getElementById("paymentNumberText").textContent = 'Send Money Number: Click "Click Here" to show';
+    });
+
+    document.getElementById("revealNumberBtn").addEventListener("click", () => {
+      const method = document.getElementById("paymentMethod").value;
+      const payments = getActivePaymentMethodsConfig();
+      const info = payments[method];
+      const num = info && info.number ? info.number : "Not configured";
+      document.getElementById("paymentNumberText").textContent = `${method} Number / ID: ${num}`;
+    });
+
+    function buildSupportLinksHtml(prefillMessage = "", hideContactDetails = false) {
+      const r = state.resellerData;
+      const tg = (r && (r.confirmTelegram || r.supportLink || r.telegram)) || state.settings.supportTelegram || "";
+      const wa = (r && (r.personalPhone || r.whatsapp)) || state.settings.supportWhatsapp || "";
+      let html = "";
+      if (tg) {
+        const tgClean = tg.replace(/^https?:\/\/(t\.me|telegram\.me)\//i, "").replace(/^@/, "").split("/")[0];
+        const tgUrl = tg.startsWith("http") ? tg.split("?")[0] : (tgClean ? `https://t.me/${tgClean}` : "");
+        if (tgUrl) {
+          const labelText = r && r.confirmUsername ? `Telegram (${r.confirmUsername})` : "Telegram";
+          html += `<a class="support-link-btn" href="${escapeHtml(tgUrl)}" target="_blank" rel="noopener">${escapeHtml(labelText)}</a>`;
+        }
+      }
+      if (wa) {
+        const waDigits = wa.replace(/[^0-9]/g, "");
+        const baseWa = wa.startsWith("http") ? wa.split("?")[0] : (waDigits ? `https://wa.me/${waDigits}` : "");
+        if (baseWa) {
+          html += `<a class="support-link-btn wa" href="${escapeHtml(baseWa)}" target="_blank" rel="noopener">WhatsApp</a>`;
+        }
+      }
+      return html || `<p style="font-size:12px;color:#94a3b8;">Support links will appear once set in Admin Panel.</p>`;
+    }
+
+    document.getElementById("orderForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.currentUser || !state.selectedProduct || !state.selectedOption) return;
+
+      const method = document.getElementById("paymentMethod").value;
+      const senderNumber = document.getElementById("customerSenderNumber").value.trim();
+      const trxId = document.getElementById("trxId").value.trim();
+      const guildUid = document.getElementById("guildUidInput").value.trim();
+
+      if (!method || !senderNumber || !trxId) return;
+      if (isGuildBotProduct(state.selectedProduct) && !guildUid) {
+        alert("গিল্ড বট অর্ডারের জন্য অনুগ্রহ করে আপনার Guild UID পেস্ট করুন।");
+        return;
+      }
+
+      const serialStart = Number(state.settings.orderSerialStart) || 1;
+      const serialNo = serialStart + state.orders.length;
+      const orderId = "ORD-" + Date.now().toString(36).toUpperCase();
+
+      const orderObj = {
+        id: orderId,
+        serialNo,
+        uid: state.currentUser.uid,
+        username: state.currentUser.displayName || state.currentUser.email,
+        email: state.currentUser.email,
+        productName: state.selectedProduct.name,
+        packageLabel: state.selectedOption.label,
+        price: state.selectedOption.price,
+        method,
+        senderNumber,
+        trxId,
+        guildUid: guildUid || "",
+        reseller: resellerSlug || "main",
+        status: "PENDING",
+        apkLink: "",
+        setupVideoLink: "",
+        licenseKey: "",
+        createdAt: new Date().toISOString()
+      };
+
+      await db.ref("mph_v2/orders/" + orderId).set(orderObj);
+
+      const orderMessageText =
+        `New Order Confirmed!\n` +
+        `Serial: #${serialNo}\n` +
+        `Order ID: ${orderId}\n` +
+        `Customer: ${orderObj.username}\n` +
+        `Panel: ${orderObj.productName} (${orderObj.packageLabel})\n` +
+        `Amount: ${orderObj.price} BDT\n` +
+        `Method: ${method}\n` +
+        `TrxID: ${trxId}` +
+        (guildUid ? `\nGuild UID: ${guildUid}` : "");
+
+      document.getElementById("customerSenderNumber").value = "";
+      document.getElementById("trxId").value = "";
+      document.getElementById("guildUidInput").value = "";
+      document.getElementById("orderForm").style.display = "none";
+      document.getElementById("pkgStep3").style.display = "block";
+      document.getElementById("confirmedOrderDetails").innerHTML =
+        `Serial: <strong>#${serialNo}</strong> | Package: <strong>${escapeHtml(orderObj.productName)} (${escapeHtml(orderObj.packageLabel)})</strong><br/>` +
+        `Amount: <strong>${escapeHtml(orderObj.price)} BDT</strong> via ${escapeHtml(method)}<br/>` +
+        (guildUid ? `Guild UID: <strong><code>${escapeHtml(guildUid)}</code></strong><br/>` : "") +
+        `Status: <strong>PENDING</strong> — Admin will deliver APK, Setup Video &amp; Key in your Profile.`;
+      document.getElementById("postConfirmLinks").innerHTML = buildSupportLinksHtml(orderMessageText);
+    });
+
+    // Arrow shortcut inside Rate Purchased Panel box
+    document.getElementById("rateSectionArrow").addEventListener("click", () => {
+      const sel = document.getElementById("ratingPanelSelect");
+      if (sel && !sel.disabled) {
+        sel.focus();
+      }
+    });
+
+    document.getElementById("ratingSubmitForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const eligiblePanels = getConfirmedDeliverablePanelsForUser();
+      const panelName = String(document.getElementById("ratingPanelSelect").value || "").trim();
+      if (!panelName || !eligiblePanels.includes(panelName)) {
+        alert("আপনার অর্ডার CONFIRMED দেখালেই শুধুমাত্র আপনার কেনা সেই প্যানেলটি রেটিং দিতে পারবেন।");
+        return;
+      }
+      const stars = Number(document.getElementById("ratingStarsSelect").value) || 5;
+      const profileNameEl = document.getElementById("profileNameHeading");
+      const userPillNameEl = document.getElementById("userDisplay");
+      const reviewer =
+        (state.currentUser && (state.currentUser.displayName || (state.currentUser.email && state.currentUser.email.split("@")[0]))) ||
+        (userPillNameEl && userPillNameEl.textContent && userPillNameEl.textContent.trim() !== "User" ? userPillNameEl.textContent.trim() : "") ||
+        (profileNameEl && profileNameEl.textContent && profileNameEl.textContent.trim() !== "Guest User" ? profileNameEl.textContent.trim() : "") ||
+        "Verified Buyer";
+      const comment = document.getElementById("ratingCommentInput").value.trim();
+      const id = "rat-" + Date.now();
+
+      await db.ref("mph_v2/ratings/" + id).set({
+        id,
+        panelName,
+        stars,
+        reviewer,
+        comment,
+        createdAt: new Date().toISOString()
+      });
+
+      document.getElementById("ratingCommentInput").value = "";
+      renderRatingsList();
+      alert("ধন্যবাদ! আপনার রেটিং হোম পেজের লাইভ কাউন্টে যুক্ত হয়েছে।");
+    });
+
+    function renderRatingsList() {
+      const homeSection = document.getElementById("homeRatedPanelsSection");
+      const listEl = document.getElementById("homeRatedPanelsList");
+      if (!homeSection || !listEl) return;
+
+      const grouped = new Map();
+      (state.ratings || []).forEach((r) => {
+        const pName = String(r.panelName || "").trim();
+        if (!pName) return;
+        if (!grouped.has(pName)) grouped.set(pName, []);
+        grouped.get(pName).push(r);
+      });
+
+      const rankedPanels = Array.from(grouped.entries())
+        .filter(([, items]) => items.length > 0)
+        .map(([panelName, items]) => {
+          const totalRatings = items.length;
+          const sumStars = items.reduce((acc, item) => acc + Math.min(5, Math.max(1, Number(item.stars) || 5)), 0);
+          const avgNum = sumStars / totalRatings;
+          const sortedItems = [...items].sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+          return { panelName, totalRatings, avgNum, avgText: avgNum.toFixed(1), items: sortedItems };
+        })
+        .sort((a, b) => {
+          if (b.avgNum !== a.avgNum) return b.avgNum - a.avgNum;
+          return b.totalRatings - a.totalRatings;
+        });
+
+      if (!rankedPanels.length) {
+        homeSection.style.display = "none";
+        listEl.innerHTML = "";
+        return;
+      }
+
+      homeSection.style.display = "block";
+      listEl.innerHTML = rankedPanels
+        .map((panel, rankIdx) => {
+          const entriesHtml = panel.items
+            .slice(0, 5)
+            .map((r) => {
+              const sCount = Math.min(5, Math.max(1, Number(r.stars) || 5));
+              const starsStr = "★".repeat(sCount) + "☆".repeat(5 - sCount);
+              return `
+                <div style="padding:5px 0;border-top:1px dashed rgba(255,255,255,0.08);">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong style="font-size:11.5px;">${escapeHtml(r.reviewer)}</strong>
+                    <span style="color:#fbbf24;font-weight:800;font-size:11px;">${starsStr} (${sCount}/5)</span>
+                  </div>
+                  ${r.comment ? `<div style="color:#e2e8f0;font-size:11px;margin-top:2px;">${escapeHtml(r.comment)}</div>` : ""}
+                </div>`;
+            })
+            .join("");
+
+          return `
+            <div class="rating-item" style="background:rgba(7,13,34,0.48);border:1px solid rgba(125,211,252,0.18);border-radius:12px;padding:10px;margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+                <strong style="color:#7dd3fc;font-size:13px;">#${rankIdx + 1} ${escapeHtml(panel.panelName)}</strong>
+                <span style="background:rgba(251,191,36,0.16);border:1px solid rgba(251,191,36,0.38);color:#fde68a;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;">
+                  ${panel.avgText} ★ (Live: ${panel.totalRatings} ${panel.totalRatings === 1 ? "Rating" : "Ratings"})
+                </span>
+              </div>
+              ${entriesHtml}
+            </div>`;
+        })
+        .join("");
+    }
+
+    document.getElementById("supportBtn").addEventListener("click", () => {
+      document.getElementById("supportModalLinks").innerHTML = buildSupportLinksHtml("", true);
+      document.getElementById("supportModal").classList.add("open");
+    });
+    document.getElementById("supportCloseBtn").addEventListener("click", () => {
+      document.getElementById("supportModal").classList.remove("open");
+    });
+
+    document.getElementById("loginOpenBtn").addEventListener("click", () => {
+      document.getElementById("authModal").classList.add("open");
+    });
+    document.getElementById("profileSignInBtn").addEventListener("click", () => {
+      document.getElementById("authModal").classList.add("open");
+    });
+    document.getElementById("authCloseBtn").addEventListener("click", () => {
+      document.getElementById("authModal").classList.remove("open");
+    });
+
+    document.getElementById("openForgotPassBtn").addEventListener("click", () => {
+      document.getElementById("loginResetPanel").style.display = "none";
+      document.getElementById("forgotPassPanel").style.display = "block";
+      document.getElementById("authModalTitle").textContent = "Reset Gmail Password";
+    });
+
+    document.getElementById("backToLoginBtn").addEventListener("click", () => {
+      document.getElementById("forgotPassPanel").style.display = "none";
+      document.getElementById("loginResetPanel").style.display = "block";
+      document.getElementById("authModalTitle").textContent = "Gmail / Google Login";
+    });
+
+    document.getElementById("forgotPasswordForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("resetGmailInput").value.trim();
+      try {
+        await auth.sendPasswordResetEmail(email);
+        alert("পাসওয়ার্ড রিসেট লিংক আপনার জিমেইলে পাঠানো হয়েছে! ইনবক্স ও স্প্যাম ফোল্ডার চেক করুন।");
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    document.getElementById("googleSignInBtn").addEventListener("click", async () => {
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        await auth.signInWithPopup(provider);
+        document.getElementById("authModal").classList.remove("open");
+      } catch (err) {
+        alert("Google sign-in message: " + err.message);
+      }
+    });
+
+    document.getElementById("gmailAuthForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("regUsername").value.trim();
+      const email = document.getElementById("regGmail").value.trim();
+      const pass = document.getElementById("regPass").value;
+      if (!email.toLowerCase().endsWith("@gmail.com")) {
+        alert("Please enter a valid @gmail.com address.");
+        return;
+      }
+      try {
+        await auth.signInWithEmailAndPassword(email, pass);
+        document.getElementById("authModal").classList.remove("open");
+      } catch (signInErr) {
+        if (signInErr.code === "auth/user-not-found" || signInErr.code === "auth/invalid-credential") {
+          try {
+            const cred = await auth.createUserWithEmailAndPassword(email, pass);
+            const finalName = username || email.split("@")[0];
+            if (cred.user) {
+              await cred.user.updateProfile({ displayName: finalName });
+              await db.ref("mph_v2/users/" + cred.user.uid).set({
+                username: finalName,
+                email,
+                photoUrl: "",
+                createdAt: new Date().toISOString()
+              });
+            }
+            document.getElementById("authModal").classList.remove("open");
+          } catch (regErr) {
+            alert(regErr.message);
+          }
+        } else {
+          alert(signInErr.message);
+        }
+      }
+    });
+
+    auth.onAuthStateChanged(async (user) => {
+      state.currentUser = user;
+      const loginBtn = document.getElementById("loginOpenBtn");
+      const userPill = document.getElementById("userPill");
+      const editSec = document.getElementById("profileEditSection");
+      const promptSec = document.getElementById("profileLoginPrompt");
+
+      if (user) {
+        const snap = await db.ref("mph_v2/users/" + user.uid).once("value");
+        const profileData = snap.val() || {};
+        const name = profileData.username || user.displayName || user.email.split("@")[0];
+        const photo = profileData.photoUrl || user.photoURL || "";
+
+        await db.ref("mph_v2/users/" + user.uid).update({
+          username: name,
+          email: user.email,
+          photoUrl: photo,
+          lastSeen: new Date().toISOString()
+        });
+
+        loginBtn.style.display = "none";
+        userPill.style.display = "flex";
+        document.getElementById("userDisplay").textContent = name;
+
+        document.getElementById("profileNameHeading").textContent = name;
+        document.getElementById("profileEmailHeading").textContent = user.email;
+        document.getElementById("editUsernameInput").value = name;
+
+        const avatarBox = document.getElementById("profileAvatarBox");
+        avatarBox.innerHTML = photo ? `<img src="${escapeHtml(photo)}" alt="Avatar" />` : escapeHtml(name.charAt(0).toUpperCase());
+
+        editSec.style.display = "block";
+        promptSec.style.display = "none";
+      } else {
+        loginBtn.style.display = "inline-block";
+        userPill.style.display = "none";
+        document.getElementById("profileNameHeading").textContent = "Guest User";
+        document.getElementById("profileEmailHeading").textContent = "Register with Gmail / Google to buy panels";
+        document.getElementById("profileAvatarBox").textContent = "U";
+        editSec.style.display = "none";
+        promptSec.style.display = "block";
+      }
+      renderOrdersLists();
+    });
+
+    function compressImageFile(file, maxW = 300, q = 0.75) {
+      return new Promise((resolve) => {
+        if (!file) return resolve("");
+        const r = new FileReader();
+        r.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement("canvas");
+            let w = img.width, h = img.height;
+            if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+            c.width = w; c.height = h;
+            c.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL("image/jpeg", q));
+          };
+          img.onerror = () => resolve("");
+          img.src = String(ev.target.result || "");
+        };
+        r.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("profileUpdateForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.currentUser) return;
+      const newName = document.getElementById("editUsernameInput").value.trim();
+      const fileInput = document.getElementById("editProfilePhotoFile");
+      const existingSnap = await db.ref("mph_v2/users/" + state.currentUser.uid + "/photoUrl").once("value");
+      let photoUrl = existingSnap.val() || state.currentUser.photoURL || "";
+
+      if (fileInput.files && fileInput.files[0]) {
+        photoUrl = await compressImageFile(fileInput.files[0]);
+      }
+
+      await state.currentUser.updateProfile({ displayName: newName });
+      await db.ref("mph_v2/users/" + state.currentUser.uid).update({
+        username: newName,
+        email: state.currentUser.email,
+        photoUrl
+      });
+
+      document.getElementById("userDisplay").textContent = newName;
+      document.getElementById("profileNameHeading").textContent = newName;
+      const avatarBox = document.getElementById("profileAvatarBox");
+      avatarBox.innerHTML = photoUrl ? `<img src="${escapeHtml(photoUrl)}" alt="Avatar" />` : escapeHtml(newName.charAt(0).toUpperCase());
+      alert("Profile updated!");
+    });
+
+    function renderOrdersLists() {
+      populateRatingPanelSelect();
+      const allOrders = [...state.orders].sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+
+      const myEl = document.getElementById("myOrdersContainer");
+      if (!state.currentUser) {
+        myEl.innerHTML = '<p style="color:#94a3b8;font-size:12px;">Login to view your personal orders.</p>';
+        renderMonthlyTopBuyers();
+        return;
+      }
+      const mine = allOrders.filter((o) => o.uid === state.currentUser.uid);
+      if (!mine.length) {
+        myEl.innerHTML = '<p style="color:#94a3b8;font-size:12px;">You have not placed any orders yet.</p>';
+        renderMonthlyTopBuyers();
+        return;
+      }
+      myEl.innerHTML = mine
+        .map((o) => {
+          const st = String(o.status || "PENDING").toUpperCase();
+          const isConfirmed = st === "CONFIRMED";
+          return `
+            <div class="live-order-row" style="flex-direction:column;align-items:flex-start;gap:5px;">
+              <div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <div>
+                  <strong>#${escapeHtml(o.serialNo || "")} ${escapeHtml(o.productName)}</strong> — ${escapeHtml(o.packageLabel)} (${escapeHtml(o.price)} BDT)
+                  <span class="status-badge ${st === "PENDING" ? "maint" : ""}" style="margin-left:6px;">${escapeHtml(st)}</span>
+                </div>
+                ${isConfirmed ? `<button type="button" onclick="focusRatingForPanel('${escapeHtml(o.productName)}')" title="Rate this panel" style="background:rgba(37,99,235,0.35);border:1px solid rgba(125,211,252,0.45);color:#fbbf24;border-radius:8px;padding:4px 9px;font-weight:900;cursor:pointer;">&#8594;</button>` : ""}
+              </div>
+              <div style="color:#cbd5e1;">${escapeHtml(o.method)} | TrxID: <code>${escapeHtml(o.trxId)}</code></div>
+              ${o.guildUid ? `<div style="color:#38bdf8;font-weight:700;">Guild UID: <code>${escapeHtml(o.guildUid)}</code></div>` : ""}
+              ${isConfirmed ? `<div style="color:#6ee7b7;font-weight:800;">Notice: Your order is confirmed!</div>` : ""}
+              ${o.apkLink ? `<div>APK Link: <a href="${escapeHtml(o.apkLink)}" target="_blank" rel="noopener" style="color:#38bdf8;">Download APK</a></div>` : ""}
+              ${o.setupVideoLink ? `<div>Setup Video: <a href="${escapeHtml(o.setupVideoLink)}" target="_blank" rel="noopener" style="color:#c084fc;">Watch Setup Video</a></div>` : ""}
+              ${o.licenseKey ? `<div>License Key: <code>${escapeHtml(o.licenseKey)}</code></div>` : ""}
+            </div>`;
+        })
+        .join("");
+      renderMonthlyTopBuyers();
+    }
+
+    window.focusRatingForPanel = function (panelName) {
+      const rateSec = document.getElementById("ratePurchaseSection");
+      const sel = document.getElementById("ratingPanelSelect");
+      if (rateSec) rateSec.style.display = "block";
+      if (sel) {
+        sel.value = panelName;
+        rateSec.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    };
+
+    function renderMonthlyTopBuyers() {
+      const section = document.getElementById("homeMonthlyTopBuyersSection");
+      const listEl = document.getElementById("homeMonthlyTopBuyersList");
+      if (!section || !listEl) return;
+
+      const curMonthKey = getCurrentMonthKey();
+      const clearedAllMonth = state.settings.monthlyClearedAllMonth || "";
+      const clearedUsersMap = state.settings.monthlyClearedUsers || {};
+
+      if (clearedAllMonth === curMonthKey) {
+        section.style.display = "none";
+        listEl.innerHTML = "";
+        return;
+      }
+
+      const now = new Date();
+      const curYear = now.getFullYear();
+      const curMonth = now.getMonth();
+
+      const buyerMap = new Map();
+      (state.orders || []).forEach((o) => {
+        const st = String(o.status || "").toUpperCase();
+        if (st !== "CONFIRMED") return;
+        const created = o.createdAt ? new Date(o.createdAt) : null;
+        if (!created || isNaN(created.getTime())) return;
+        if (created.getFullYear() !== curYear || created.getMonth() !== curMonth) return;
+
+        const rawKey = (o.uid || o.email || o.username || "buyer").toString().toLowerCase();
+        const encodedKey = encodeURIComponent(rawKey);
+        if (clearedUsersMap[encodedKey] === curMonthKey || clearedUsersMap[rawKey] === curMonthKey) return;
+
+        const buyerName = o.username || (o.email ? String(o.email).split("@")[0] : "Customer");
+        const numericPrice = Number(String(o.price || "0").replace(/[^0-9.]/g, "")) || 0;
+
+        if (!buyerMap.has(rawKey)) {
+          buyerMap.set(rawKey, { name: buyerName, totalSpent: 0, totalPanels: 0 });
+        }
+        const entry = buyerMap.get(rawKey);
+        entry.name = buyerName;
+        entry.totalSpent += numericPrice;
+        entry.totalPanels += 1;
+      });
+
+      const rankedBuyers = Array.from(buyerMap.values())
+        .sort((a, b) => {
+          if (b.totalSpent !== a.totalSpent) return b.totalSpent - a.totalSpent;
+          return b.totalPanels - a.totalPanels;
+        })
+        .slice(0, 10);
+
+      if (!rankedBuyers.length) {
+        section.style.display = "none";
+        listEl.innerHTML = "";
+        return;
+      }
+
+      section.style.display = "block";
+      listEl.innerHTML = rankedBuyers
+        .map((b, idx) => `
+          <div class="live-order-row">
+            <div>
+              <strong style="color:#7dd3fc;">#${idx + 1} ${escapeHtml(b.name)}</strong>
+              <span class="pill-tag">${b.totalPanels} ${b.totalPanels === 1 ? "Panel" : "Panels"}</span>
+            </div>
+            <strong style="color:#fbbf24;">${escapeHtml(String(b.totalSpent))} BDT</strong>
+          </div>`)
+        .join("");
+    }
+
+    const navHome = document.getElementById("navHome");
+    const navProfile = document.getElementById("navProfile");
+    const homeView = document.getElementById("homeView");
+    const profileView = document.getElementById("profileView");
+
+    navHome.addEventListener("click", () => {
+      navHome.classList.add("active");
+      navProfile.classList.remove("active");
+      homeView.style.display = "block";
+      profileView.style.display = "none";
+    });
+
+    navProfile.addEventListener("click", () => {
+      navProfile.classList.add("active");
+      navHome.classList.remove("active");
+      homeView.style.display = "none";
+      profileView.style.display = "block";
+      renderOrdersLists();
+    });
+
+    db.ref("mph_v2/settings").on("value", (snap) => {
+      const val = snap.val();
+      if (val) {
+        state.settings = { ...DEFAULT_SETTINGS, ...val };
+        state.settings.payments = { ...DEFAULT_SETTINGS.payments, ...(val.payments || {}) };
+      }
+      applySettingsUI();
+      renderProducts();
+    });
+
+    db.ref("mph_v2/products").on("value", (snap) => {
+      const val = snap.val();
+      state.products = val ? Object.values(val) : [];
+      renderProducts();
+    });
+
+    db.ref("mph_v2/orders").on("value", (snap) => {
+      const val = snap.val();
+      state.orders = val ? Object.values(val) : [];
+      renderOrdersLists();
+    });
+
+    db.ref("mph_v2/ratings").on("value", (snap) => {
+      const val = snap.val();
+      state.ratings = val ? Object.values(val) : [];
+      renderRatingsList();
+    });
+
+    if (resellerSlug) {
+      db.ref("mph_v2/resellers/" + resellerSlug).on("value", (snap) => {
+        const val = snap.val();
+        if (val) {
+          state.resellerData = {
+            ...val,
+            products: val.products ? Object.values(val.products) : []
+          };
+          applySettingsUI();
+          renderProducts();
+        }
+      });
+    }
+
+    startFiveSecondLoader();
+  </script>
+</body>
+</html>
