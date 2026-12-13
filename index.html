@@ -1551,15 +1551,14 @@
           if (nKey) mainByName.set(nKey, mp);
         });
 
-        // Show ONLY panels added by this reseller; inherit image & automatic MAINTENANCE from matching Main Admin panel
+        // Show ONLY panels added by this reseller; inherit image & automatic MAINTENANCE strictly from matching Main Admin panel
         return resProds.map((rp) => {
           const nKey = String(rp.name || "").trim().toLowerCase();
           const matchedMain = (rp.mainProdId && mainById.get(String(rp.mainProdId))) || mainByName.get(nKey) || null;
           const mainIsMaint = matchedMain && String(matchedMain.status || "").toUpperCase() === "MAINTENANCE";
-          const resIsMaint = String(rp.status || "").toUpperCase() === "MAINTENANCE";
           return {
             ...rp,
-            status: mainIsMaint || resIsMaint ? "MAINTENANCE" : "ACTIVE",
+            status: mainIsMaint ? "MAINTENANCE" : "ACTIVE",
             imageUrl: rp.imageUrl || (matchedMain && matchedMain.imageUrl) || ""
           };
         });
@@ -1888,15 +1887,23 @@
       await db.ref("mph_v2/orders/" + orderId).set(orderObj);
 
       const orderMessageText =
-        `New Order Confirmed!\n` +
-        `Serial: #${serialNo}\n` +
-        `Order ID: ${orderId}\n` +
-        `Customer: ${orderObj.username}\n` +
-        `Panel: ${orderObj.productName} (${orderObj.packageLabel})\n` +
-        `Amount: ${orderObj.price} BDT\n` +
-        `Method: ${method}\n` +
+        `New Order Confirmed!
+` +
+        `Serial: #${serialNo}
+` +
+        `Order ID: ${orderId}
+` +
+        `Customer: ${orderObj.username}
+` +
+        `Panel: ${orderObj.productName} (${orderObj.packageLabel})
+` +
+        `Amount: ${orderObj.price} BDT
+` +
+        `Method: ${method}
+` +
         `TrxID: ${trxId}` +
-        (guildUid ? `\nGuild UID: ${guildUid}` : "");
+        (guildUid ? `
+Guild UID: ${guildUid}` : "");
 
       document.getElementById("customerSenderNumber").value = "";
       document.getElementById("trxId").value = "";

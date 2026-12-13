@@ -328,6 +328,50 @@
       margin-bottom: 12px;
       line-height: 1.45;
     }
+
+    /* Reseller Accordion Box Styles */
+    .reseller-accordion-box {
+      background: rgba(7, 13, 34, 0.56);
+      border: 1px solid rgba(125, 211, 252, 0.26);
+      border-radius: 13px;
+      margin-bottom: 9px;
+      overflow: hidden;
+    }
+
+    .reseller-accordion-header {
+      width: 100%;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      background: rgba(15, 23, 42, 0.55);
+      transition: background 0.2s ease;
+      user-select: none;
+    }
+
+    .reseller-accordion-header:hover {
+      background: rgba(37, 99, 235, 0.22);
+    }
+
+    .reseller-accordion-arrow {
+      font-size: 13px;
+      font-weight: 900;
+      color: #7dd3fc;
+      transition: transform 0.2s ease;
+      display: inline-block;
+    }
+
+    .reseller-accordion-arrow.open {
+      transform: rotate(90deg);
+    }
+
+    .reseller-accordion-body {
+      padding: 12px 14px;
+      border-top: 1px solid rgba(125, 211, 252, 0.18);
+      font-size: 12px;
+    }
   </style>
 </head>
 <body>
@@ -356,8 +400,12 @@
       <form id="adminLoginForm">
         <div class="form-group">
           <label for="adminPassInput" id="authPassLabel">Admin Password</label>
-          <input type="password" id="adminPassInput" required placeholder="Enter password" />
+          <input type="password" id="adminPassInput" required placeholder="Enter password" autocomplete="current-password" />
         </div>
+        <label id="rememberPassWrap" style="display:flex;align-items:center;gap:7px;font-size:12px;color:#cbd5e1;margin-bottom:12px;cursor:pointer;">
+          <input type="checkbox" id="rememberPassCheck" checked />
+          <span>পাসওয়ার্ড সেভ করে রাখুন (Remember Password)</span>
+        </label>
         <button type="submit" class="btn" style="width:100%;" id="authSubmitBtn">Unlock Panel</button>
       </form>
     </div>
@@ -654,7 +702,7 @@
         <div class="card">
           <div class="card-header">
             <span class="serial-badge">6</span>
-            <h3>Reseller Website Generator</h3>
+            <h3>Reseller Website Generator (<span id="resellerCountBadge">0</span>)</h3>
           </div>
           <form id="createResellerForm">
             <div class="form-group">
@@ -667,7 +715,7 @@
             </div>
             <button type="submit" class="btn" style="width:100%;">Create Reseller Link</button>
           </form>
-          <div id="resellersList" style="margin-top:10px;"></div>
+          <div id="resellersList" style="margin-top:12px;"></div>
         </div>
       </div>
 
@@ -787,7 +835,9 @@
         <p style="font-size:12px;color:#cbd5e1;margin-bottom:10px;">
           Your Store Link: <code id="resellerStoreLinkDisplay"></code>
         </p>
-        <div class="locked-note" style="display:none;"></div>
+        <div class="locked-note">
+          নোট: কোনো প্যানেল Maintenance বা Active করার নিয়ন্ত্রণ শুধুমাত্র মেইন অ্যাডমিন প্যানেল থেকে পরিচালিত হয়।
+        </div>
       </div>
 
       <div class="serial-grid">
@@ -892,7 +942,7 @@
         </div>
       </div>
 
-      <!-- Reseller Panels List -->
+      <!-- Reseller Panels List (No Maintenance Toggle allowed here) -->
       <div class="card" style="margin-top:16px;">
         <div class="card-header">
           <span class="serial-badge">3</span>
@@ -937,7 +987,7 @@
             <label for="editProdName">Panel / Bot Name</label>
             <input type="text" id="editProdName" required />
           </div>
-          <div class="form-group">
+          <div class="form-group" id="editProdStatusGroup">
             <label for="editProdStatus">Status (ACTIVE or MAINTENANCE)</label>
             <select id="editProdStatus">
               <option value="ACTIVE">ACTIVE</option>
@@ -1147,9 +1197,25 @@
     const resellerDashboard = document.getElementById("resellerDashboard");
     const adminLogoutBtn = document.getElementById("adminLogoutBtn");
     const adminPassInput = document.getElementById("adminPassInput");
+    const rememberPassCheck = document.getElementById("rememberPassCheck");
+
+    // Pre-fill saved password for both Main Admin and Reseller Admin Panels
+    (function prefillSavedPassword() {
+      if (resellerPanelUser) {
+        const savedResPass = localStorage.getItem("mph_saved_reseller_pass_" + resellerPanelUser);
+        if (savedResPass) adminPassInput.value = savedResPass;
+      } else {
+        const savedAdminPass = localStorage.getItem("mph_saved_admin_pass");
+        if (savedAdminPass) adminPassInput.value = savedAdminPass;
+      }
+    })();
 
     adminPassInput.addEventListener("focus", () => {
-      if (!resellerPanelUser && !adminPassInput.value) {
+      if (adminPassInput.value) return;
+      if (resellerPanelUser) {
+        const savedResPass = localStorage.getItem("mph_saved_reseller_pass_" + resellerPanelUser);
+        if (savedResPass) adminPassInput.value = savedResPass;
+      } else {
         const savedLocal = localStorage.getItem("mph_saved_admin_pass");
         if (savedLocal) adminPassInput.value = savedLocal;
       }
@@ -1167,7 +1233,12 @@
           alert("Invalid reseller password.");
           return;
         }
-        sessionStorage.setItem("mph_reseller_unlocked_" + resellerPanelUser, "1");
+        if (rememberPassCheck && rememberPassCheck.checked) {
+          localStorage.setItem("mph_saved_reseller_pass_" + resellerPanelUser, entered);
+        } else {
+          localStorage.removeItem("mph_saved_reseller_pass_" + resellerPanelUser);
+        }
+        localStorage.setItem("mph_reseller_unlocked_" + resellerPanelUser, "1");
         openResellerDashboard(rData);
         return;
       }
@@ -1186,8 +1257,12 @@
       }
 
       const activePass = String(savedPass);
-      localStorage.setItem("mph_saved_admin_pass", activePass);
-      sessionStorage.setItem("mph_v2_admin", "1");
+      if (rememberPassCheck && rememberPassCheck.checked) {
+        localStorage.setItem("mph_saved_admin_pass", activePass);
+      } else {
+        localStorage.removeItem("mph_saved_admin_pass");
+      }
+      localStorage.setItem("mph_v2_admin", "1");
       unlockMainAdmin();
     });
 
@@ -1204,8 +1279,8 @@
     }
 
     adminLogoutBtn.addEventListener("click", () => {
-      sessionStorage.removeItem("mph_v2_admin");
-      if (resellerPanelUser) sessionStorage.removeItem("mph_reseller_unlocked_" + resellerPanelUser);
+      localStorage.removeItem("mph_v2_admin");
+      if (resellerPanelUser) localStorage.removeItem("mph_reseller_unlocked_" + resellerPanelUser);
       location.reload();
     });
 
@@ -1934,6 +2009,8 @@
     });
 
     window.deleteReseller = function (username) {
+      const ok = confirm(`রিসেলার "${username}"-কে ডিলিট করতে চান?`);
+      if (!ok) return;
       db.ref("mph_v2/resellers/" + username).remove();
     };
 
@@ -2135,24 +2212,24 @@
         return;
       }
 
+      // Sub-reseller cannot toggle Maintenance/Active; status is controlled strictly from Main Admin Panel
       box.innerHTML = customProds
         .map((p, idx) => {
           const mainLockedMaint = isMatchedMainPanelInMaintenance(p);
-          const directMaint = String(p.status || "").toUpperCase() === "MAINTENANCE";
-          const isMaint = mainLockedMaint || directMaint;
           const optsText = (p.options || []).map((o) => `${o.label}: ${o.price}৳`).join(", ");
           return `
             <div class="list-item">
               <div>
                 <strong>${idx + 1}. ${escapeHtml(p.name)}</strong>
                 <span class="pill-tag">${escapeHtml(p.category || "PANEL")}</span>
-                <span class="pill-tag">${isMaint ? "MAINTENANCE (Locked by Main Admin)" : "ACTIVE"}</span><br/>
+                <span class="pill-tag" style="${mainLockedMaint ? "background:rgba(245,158,11,0.3);color:#fde68a;" : ""}">
+                  ${mainLockedMaint ? "MAINTENANCE (Main Admin Controlled)" : "ACTIVE"}
+                </span><br/>
                 <span style="color:#cbd5e1;">${escapeHtml(p.desc || "No description")}</span><br/>
                 <span style="color:#fbbf24;">Packages: ${escapeHtml(optsText || "None")}</span>
               </div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 <button type="button" class="btn btn-secondary" onclick="openEditResellerPanelSelf('${resUser}', '${p.id}')">Edit</button>
-                <button type="button" class="btn btn-secondary" onclick="toggleResellerProdSelf('${resUser}', '${p.id}', '${directMaint ? "MAINTENANCE" : "ACTIVE"}')" ${mainLockedMaint ? "disabled title='Locked by Main Admin'" : ""}>${directMaint ? "Set Active" : "Maintenance"}</button>
                 <button type="button" class="btn btn-danger" onclick="deleteResellerProd('${resUser}', '${p.id}')">Delete</button>
               </div>
             </div>`;
@@ -2164,31 +2241,28 @@
       db.ref(`mph_v2/resellers/${user}/products/${id}`).remove();
     };
 
-    window.toggleResellerProdSelf = async function (resUser, prodId, curStatus) {
-      const nextStatus = curStatus === "MAINTENANCE" ? "ACTIVE" : "MAINTENANCE";
-      await db.ref(`mph_v2/resellers/${resUser}/products/${prodId}/status`).set(nextStatus);
-    };
-
     window.openEditResellerPanelSelf = async function (resUser, prodId) {
       const snap = await db.ref(`mph_v2/resellers/${resUser}/products/${prodId}`).once("value");
       const prod = snap.val();
       if (!prod) return;
 
       window.__editTargetResellerUser = resUser;
+      window.__editIsResellerSelf = true;
       document.getElementById("editProdId").value = prod.id || prodId;
       document.getElementById("editProdCategory").value = prod.category || "ROOT PANEL";
       document.getElementById("editProdName").value = prod.name || "";
       document.getElementById("editProdStatus").value = String(prod.status || "ACTIVE").toUpperCase() === "MAINTENANCE" ? "MAINTENANCE" : "ACTIVE";
+      document.getElementById("editProdStatusGroup").style.display = "none";
       document.getElementById("editProdImageUrl").value = prod.imageUrl || "";
       document.getElementById("editProdImageFile").value = "";
       document.getElementById("editProdDesc").value = prod.desc || "";
       document.getElementById("editProdPackagesText").value = (prod.options || [])
         .map((o) => `${o.label}: ${o.price}`)
-        .join("\n");
+        .join("
+");
 
       document.getElementById("editPanelModal").style.display = "flex";
     };
-
 
     function isMatchedMainPanelInMaintenance(resellerProd) {
       const rName = String((resellerProd && resellerProd.name) || "").trim().toLowerCase();
@@ -2201,20 +2275,38 @@
       });
     }
 
+    window.__expandedResellerBoxes = window.__expandedResellerBoxes || new Set();
+
+    window.toggleResellerAccordion = function (username) {
+      const key = String(username || "");
+      if (!key) return;
+      if (window.__expandedResellerBoxes.has(key)) {
+        window.__expandedResellerBoxes.delete(key);
+      } else {
+        window.__expandedResellerBoxes.add(key);
+      }
+      renderMainResellersList();
+    };
+
     window.renderMainResellersList = function () {
       const list = window.__mphResellersCache || [];
       const box = document.getElementById("resellersList");
+      const countBadge = document.getElementById("resellerCountBadge");
+      if (countBadge) countBadge.textContent = String(list.length);
       if (!box) return;
       if (!list.length) {
         box.innerHTML = '<p style="color:#94a3b8;font-size:12px;">No resellers created yet.</p>';
         return;
       }
       const basePath = window.location.href.replace(/admin\.html.*$/i, "");
+      const expandedSet = window.__expandedResellerBoxes || new Set();
+
       box.innerHTML = list
-        .map((r) => {
+        .map((r, rIdx) => {
           const storeUrl = `${basePath}index.html?reseller=${r.username}`;
           const panelUrl = `${basePath}admin.html?reseller_panel=${r.username}`;
           const rProds = r.products ? Object.values(r.products) : [];
+          const isOpen = expandedSet.has(String(r.username));
 
           const rProdsHtml = rProds.length
             ? `<div style="margin-top:9px;padding:9px;border-radius:11px;background:rgba(7,13,34,0.58);border:1px solid rgba(125,211,252,0.2);">
@@ -2247,19 +2339,28 @@
                   })
                   .join("")}
               </div>`
-            : `<div style="margin-top:6px;font-size:11px;color:#94a3b8;">এই রিসেলার এখনো কোনো প্যানেল অ্যাড করেনি।</div>`;
+            : `<div style="margin-top:8px;font-size:11px;color:#94a3b8;">এই রিসেলার এখনো কোনো প্যানেল অ্যাড করেনি।</div>`;
 
           return `
-            <div class="list-item" style="flex-direction:column;align-items:stretch;">
-              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
-                <div>
-                  <strong style="font-size:13.5px;color:#38bdf8;">${escapeHtml(r.username)}</strong> (Pass: <code>${escapeHtml(r.password)}</code>)<br/>
-                  <span style="color:#cbd5e1;">Store: <a href="${storeUrl}" target="_blank" style="color:#7dd3fc;">${storeUrl}</a></span><br/>
-                  <span style="color:#cbd5e1;">Reseller Dashboard: <a href="${panelUrl}" target="_blank" style="color:#f472b6;">${panelUrl}</a></span>
+            <div class="reseller-accordion-box">
+              <div class="reseller-accordion-header" onclick="toggleResellerAccordion('${escapeHtml(r.username)}')">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="background:linear-gradient(135deg,#2563eb,#ec4899);color:#fff;font-size:11px;font-weight:900;padding:2px 8px;border-radius:7px;">${rIdx + 1}</span>
+                  <strong style="font-size:13.5px;color:#f8fafc;">${escapeHtml(r.username)}</strong>
                 </div>
-                <button type="button" class="btn btn-danger" onclick="deleteReseller('${escapeHtml(r.username)}')">Delete Reseller</button>
+                <span class="reseller-accordion-arrow ${isOpen ? "open" : ""}">&#9654;</span>
               </div>
-              ${rProdsHtml}
+              <div class="reseller-accordion-body" style="display:${isOpen ? "block" : "none"};">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+                  <div>
+                    <span style="color:#93c5fd;">Password:</span> <code>${escapeHtml(r.password)}</code><br/>
+                    <span style="color:#cbd5e1;">Store: <a href="${storeUrl}" target="_blank" style="color:#7dd3fc;">${storeUrl}</a></span><br/>
+                    <span style="color:#cbd5e1;">Reseller Dashboard: <a href="${panelUrl}" target="_blank" style="color:#f472b6;">${panelUrl}</a></span>
+                  </div>
+                  <button type="button" class="btn btn-danger" style="padding:6px 11px;font-size:11.5px;" onclick="deleteReseller('${escapeHtml(r.username)}')">Delete Reseller</button>
+                </div>
+                ${rProdsHtml}
+              </div>
             </div>`;
         })
         .join("");
@@ -2277,6 +2378,7 @@
     };
 
     window.__editTargetResellerUser = "";
+    window.__editIsResellerSelf = false;
 
     window.openEditPanel = function (id) {
       const list = window.__mphProductsCache || [];
@@ -2284,16 +2386,19 @@
       if (!prod) return;
 
       window.__editTargetResellerUser = "";
+      window.__editIsResellerSelf = false;
       document.getElementById("editProdId").value = prod.id;
       document.getElementById("editProdCategory").value = prod.category || "ROOT PANEL";
       document.getElementById("editProdName").value = prod.name || "";
       document.getElementById("editProdStatus").value = String(prod.status || "ACTIVE").toUpperCase() === "MAINTENANCE" ? "MAINTENANCE" : "ACTIVE";
+      document.getElementById("editProdStatusGroup").style.display = "block";
       document.getElementById("editProdImageUrl").value = prod.imageUrl || "";
       document.getElementById("editProdImageFile").value = "";
       document.getElementById("editProdDesc").value = prod.desc || "";
       document.getElementById("editProdPackagesText").value = (prod.options || [])
         .map((o) => `${o.label}: ${o.price}`)
-        .join("\n");
+        .join("
+");
 
       document.getElementById("editPanelModal").style.display = "flex";
     };
@@ -2305,16 +2410,19 @@
       if (!prod) return;
 
       window.__editTargetResellerUser = resUser;
+      window.__editIsResellerSelf = false;
       document.getElementById("editProdId").value = prod.id || prodId;
       document.getElementById("editProdCategory").value = prod.category || "ROOT PANEL";
       document.getElementById("editProdName").value = prod.name || "";
       document.getElementById("editProdStatus").value = String(prod.status || "ACTIVE").toUpperCase() === "MAINTENANCE" ? "MAINTENANCE" : "ACTIVE";
+      document.getElementById("editProdStatusGroup").style.display = "block";
       document.getElementById("editProdImageUrl").value = prod.imageUrl || "";
       document.getElementById("editProdImageFile").value = "";
       document.getElementById("editProdDesc").value = prod.desc || "";
       document.getElementById("editProdPackagesText").value = (prod.options || [])
         .map((o) => `${o.label}: ${o.price}`)
-        .join("\n");
+        .join("
+");
 
       document.getElementById("editPanelModal").style.display = "flex";
     };
@@ -2332,7 +2440,8 @@
       const imgFile = document.getElementById("editProdImageFile").files[0];
       if (imgFile) imageUrl = await compressImageFile(imgFile, 700, 0.72);
 
-      const rawLines = document.getElementById("editProdPackagesText").value.split(/\r?\n/);
+      const rawLines = document.getElementById("editProdPackagesText").value.split(/?
+/);
       const options = [];
       rawLines.forEach((line) => {
         const trimmed = line.trim();
@@ -2353,11 +2462,14 @@
       const updatedPayload = {
         category: document.getElementById("editProdCategory").value,
         name: document.getElementById("editProdName").value.trim(),
-        status: document.getElementById("editProdStatus").value,
         imageUrl,
         desc: document.getElementById("editProdDesc").value.trim(),
         options
       };
+
+      if (!window.__editIsResellerSelf) {
+        updatedPayload.status = document.getElementById("editProdStatus").value;
+      }
 
       if (window.__editTargetResellerUser) {
         await db.ref(`mph_v2/resellers/${window.__editTargetResellerUser}/products/${id}`).update(updatedPayload);
@@ -2370,11 +2482,11 @@
       alert("Panel updated!");
     });
 
-    if (resellerPanelUser && sessionStorage.getItem("mph_reseller_unlocked_" + resellerPanelUser) === "1") {
+    if (resellerPanelUser && localStorage.getItem("mph_reseller_unlocked_" + resellerPanelUser) === "1") {
       db.ref("mph_v2/resellers/" + resellerPanelUser).once("value").then((snap) => {
         if (snap.val()) openResellerDashboard(snap.val());
       });
-    } else if (!resellerPanelUser && sessionStorage.getItem("mph_v2_admin") === "1") {
+    } else if (!resellerPanelUser && localStorage.getItem("mph_v2_admin") === "1") {
       unlockMainAdmin();
     }
   </script>
